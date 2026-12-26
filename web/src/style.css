@@ -1,0 +1,34 @@
+:root { color-scheme: dark; --panel: #1b2126; --line: #46525c; --text: #e8ecef; --muted: #a9b4bc; --accent: #8fce6a; }
+* { box-sizing: border-box; }
+body { display: flex; flex-direction: column; gap: 12px; height: 100vh; max-width: 1000px; margin: 0 auto; padding: 16px; background: #12171b; color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+h1, h2, h3, p, dl, dd, ol { margin: 0; }
+h1 { font-size: 16px; font-weight: 600; }
+h2 { font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+h3 { font-size: 14px; font-weight: 600; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+header p, #traits, dt, small { color: var(--muted); font-size: 13px; }
+#status { padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+#status:empty, [hidden] { display: none !important; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 12px; }
+section { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+#profession { margin-top: -8px; }
+#traits { margin-top: -10px; }
+dl { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 6px 12px; }
+dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+meter { display: block; width: 100%; height: 10px; }
+ol { flex: 1; min-height: 0; padding: 0; overflow-y: auto; list-style: none; }
+li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+li small { display: block; }
+#lines li.player small { color: var(--accent); }
+form { display: flex; gap: 8px; }
+input, button { min-height: 36px; padding: 0 12px; font: inherit; color: var(--text); background: #2a333a; border: 1px solid var(--line); border-radius: 4px; }
+input { flex: 1; min-width: 0; }
+button { color: #12200b; background: var(--accent); border-color: var(--accent); font-weight: 600; cursor: pointer; }
+:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 700px) {
+  body { height: auto; min-height: 100vh; }
+  main { grid-template-columns: 1fr; }
+  #lines { max-height: 50vh; }
+  #memories { max-height: 30vh; }
+}

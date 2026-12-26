@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VillageLink</title>
+  </head>
+  <body>
+    <header>
+      <h1 id="world">VillageLink</h1>
+      <p id="attended"></p>
+    </header>
+    <p id="status" role="status" data-text="connecting"></p>
+    <main id="companion" hidden>
+      <section id="who" aria-labelledby="name">
+        <h2 id="name"></h2>
+        <p id="profession"></p>
+        <p id="traits"></p>
+        <dl>
+          <dt data-text="mood"></dt>
+          <dd id="mood"></dd>
+          <dt data-text="friendship"></dt>
+          <dd>
+            <span id="level"></span>
+            <meter id="friendship" min="0" max="100" data-label="friendship"></meter>
+          </dd>
+          <dt data-text="place"></dt>
+          <dd id="place"></dd>
+        </dl>
+        <h3 data-text="memories"></h3>
+        <ol id="memories"></ol>
+      </section>
+      <section id="talk" data-label="conversation">
+        <h3 data-text="conversation"></h3>
+        <ol id="lines" tabindex="0" data-label="conversation"></ol>
+        <form id="form">
+          <input id="message" maxlength="256" autocomplete="off" required data-label="message" data-placeholder="message" />
+          <button type="submit" data-text="send"></button>
+        </form>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,68 @@
+package dev.villagelink;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.villagelink.companion.Friendship;
+import dev.villagelink.companion.Memories;
+import dev.villagelink.companion.Mood;
+import dev.villagelink.companion.Talk;
+import dev.villagelink.companion.Trait;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** Uma fala sem texto apareceria no chat como uma chave. */
+class LanguageTest {
+    private final JsonObject english = read("en_us");
+    private final JsonObject portuguese = read("pt_br");
+
+    @Test
+    void bothLanguagesHaveTheSameTexts() {
+        assertEquals(english.keySet(), portuguese.keySet());
+        for (String key : english.keySet()) {
+            assertEquals(details(english, key), details(portuguese, key), key);
+        }
+    }
+
+    @Test
+    void everyLineExists() {
+        List<String> subjects = new ArrayList<>(List.of("met", "hello", "back.one", "back.many", "gift", "enough", "hurt", "fainted", "memory"));
+        for (Mood mood : Mood.values()) {
+            subjects.add("mood." + mood.key());
+        }
+        for (Trait trait : Trait.values()) {
+            subjects.add("trait." + trait.key());
+        }
+        for (Friendship.Level level : Friendship.Level.values()) {
+            subjects.add("friendship." + level.key());
+        }
+        for (String subject : subjects) {
+            for (int i = 1; i <= Talk.VARIATIONS; i++) {
+                assertTrue(english.has("villagelink.talk." + subject + "." + i), subject);
+            }
+        }
+        for (Memories.Kind kind : Memories.Kind.values()) {
+            assertTrue(english.has("villagelink.memory." + kind.key()), kind.key());
+        }
+    }
+
+    private static int details(JsonObject texts, String key) {
+        return texts.get(key).getAsString().split("%s", -1).length;
+    }
+
+    private static JsonObject read(String language) {
+        try (Reader file = new InputStreamReader(
+                LanguageTest.class.getResourceAsStream("/assets/villagelink/lang/" + language + ".json"), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(file).getAsJsonObject();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+}

@@ -1,0 +1,78 @@
+package dev.villagelink;
+
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import dev.villagelink.companion.Companions;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+/**
+ * {@code /villagelink}: mostra o companheiro e a conexão, abre a página e copia o comando que configura a IA.
+ * {@code /villagelink name}: dá nome ao companheiro. Só para o dono do mundo.
+ */
+final class VillageLinkCommand {
+    private VillageLinkCommand() {}
+
+    static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal(VillageLink.MOD_ID)
+                .requires(source -> source.getPlayer() != null
+                        && source.getServer().isSingleplayerOwner(source.getPlayer().getGameProfile()))
+                .executes(VillageLinkCommand::show)
+                .then(Commands.literal("name").then(Commands.argument("name", StringArgumentType.greedyString())
+                        .executes(VillageLinkCommand::name))));
+    }
+
+    private static int name(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayer();
+        var companions = VillageLinkServer.companions();
+        if (player == null || companions.isEmpty()) {
+            return 0;
+        }
+        try {
+            companions.get().name(player, StringArgumentType.getString(context, "name"));
+            source.sendSuccess(() -> Component.translatable("villagelink.named", companions.get().companion().name())
+                    .withStyle(ChatFormatting.GRAY), false);
+            return Command.SINGLE_SUCCESS;
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            source.sendFailure(Problem.describe(e));
+            return 0;
+        }
+    }
+
+    private static int show(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        VillageLinkServer.companions().map(Companions::companion).ifPresent(companion -> source.sendSuccess(() ->
+                companion.hasBody()
+                        ? Component.translatable("villagelink.companion", companion.name(), companion.friendship().points())
+                        : Component.translatable("villagelink.companion.none"), false));
+        VillageLinkServer.connection().ifPresentOrElse(connection -> {
+            String url = connection.server().mcpUrl();
+            // O token vai só para a área de transferência, para não aparecer em telas gravadas.
+            String setup = "claude mcp add --scope user --transport http villagelink " + url
+                    + " --header \"Authorization: Bearer " + connection.mcpToken() + "\"";
+            Component open = button("villagelink.page.open",
+                    new ClickEvent(ClickEvent.Action.OPEN_URL, connection.server().pageUrl()));
+            Component copy = button("villagelink.connection.copy",
+                    new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, setup));
+            source.sendSuccess(() -> Component.translatable("villagelink.connection.on", url)
+                    .append("\n").append(open).append("\n").append(copy)
+                    .append("\n").append(Component.translatable("villagelink.connection.ask").withStyle(ChatFormatting.GRAY)), false);
+        }, () -> source.sendFailure(Component.translatable("villagelink.connection.off")));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static MutableComponent button(String key, ClickEvent click) {
+        return Component.translatable(key).withStyle(style -> style.withColor(ChatFormatting.AQUA).withUnderlined(true)
+                .withClickEvent(click)
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable(key + ".hint"))));
+    }
+}

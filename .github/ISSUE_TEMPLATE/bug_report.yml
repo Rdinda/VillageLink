@@ -1,0 +1,68 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Portuguese.
+
+        **Do not post** your `.villagelink/connection.json` file, the command copied from `/villagelink` or the link to the companion's page: they give access to your game.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: Also tell us what you expected. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a world
+        2. Talk to the companion…
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where it happens
+      multiple: true
+      options:
+        - In the game (companion, chat, gifts)
+        - Companion's page in the browser
+        - AI connection (MCP)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: VillageLink version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: neoforge
+    attributes:
+      label: NeoForge version
+      placeholder: 21.1.268
+    validations:
+      required: true
+  - type: input
+    id: modpack
+    attributes:
+      label: Modpack or other mods
+      description: If you can, check whether it also happens with only VillageLink installed.
+  - type: input
+    id: client
+    attributes:
+      label: AI client
+      placeholder: Claude Code
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Drag in `logs/latest.log` from the game folder and, if the game crashed, the newest file in `crash-reports`. Check them for personal information first.

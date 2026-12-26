@@ -1,0 +1,104 @@
+package dev.villagelink.companion;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.LongSupplier;
+
+/**
+ * O que o jogador disse e a IA ainda vai responder. A escuta espera fora da thread do jogo. Os prazos são de relógio
+ * real, porque o jogo pausa quando o jogador troca de janela.
+ */
+public final class Inbox implements AutoCloseable {
+    /** Tempo para a IA pensar entre uma escuta e outra sem ser dada como ausente. */
+    static final long PRESENCE_MILLIS = 90_000;
+    static final long ANSWER_MILLIS = 30_000;
+
+    private final LongSupplier clock;
+    private final List<String> waiting = new ArrayList<>();
+    /** Muda a cada escuta, para a anterior perceber que foi substituída. */
+    private int listener;
+    private boolean listening;
+    private boolean closed;
+    private long presentUntil;
+    /** Quando a mensagem mais antiga sem resposta chegou. */
+    private Long unansweredSince;
+
+    public Inbox() {
+        this(() -> System.nanoTime() / 1_000_000);
+    }
+
+    Inbox(LongSupplier clock) {
+        this.clock = clock;
+        this.presentUntil = clock.getAsLong();
+    }
+
+    /** Espera o jogador falar. Vazio quando o prazo acaba, outra escuta começa ou o mundo fecha. */
+    public synchronized List<String> listen(Duration timeout) throws InterruptedException {
+        int self = ++listener;
+        listening = true;
+        notifyAll();
+        long deadline = System.nanoTime() + timeout.toNanos();
+        try {
+            while (waiting.isEmpty() && !closed && self == listener) {
+                long left = (deadline - System.nanoTime()) / 1_000_000;
+                if (left <= 0) {
+                    break;
+                }
+                wait(left);
+            }
+            if (self != listener) {
+                return List.of();
+            }
+            List<String> heard = List.copyOf(waiting);
+            waiting.clear();
+            return heard;
+        } finally {
+            if (self == listener) {
+                listening = false;
+                presentUntil = clock.getAsLong() + PRESENCE_MILLIS;
+            }
+        }
+    }
+
+    /** Há uma IA ouvindo, ou que ouviu há pouco. */
+    public synchronized boolean isAttended() {
+        return !closed && (listening || clock.getAsLong() < presentUntil);
+    }
+
+    /** Entrega a mensagem à IA. Falso quando não há nenhuma. */
+    public synchronized boolean offer(String message) {
+        if (!isAttended()) {
+            return false;
+        }
+        waiting.add(message);
+        if (unansweredSince == null) {
+            unansweredSince = clock.getAsLong();
+        }
+        notifyAll();
+        return true;
+    }
+
+    /** A IA falou. */
+    public synchronized void answered() {
+        unansweredSince = null;
+        presentUntil = Math.max(presentUntil, clock.getAsLong() + PRESENCE_MILLIS);
+    }
+
+    /** Verdadeiro uma vez, quando a IA demorou demais. O que ela não buscou é descartado. */
+    public synchronized boolean giveUp() {
+        if (unansweredSince == null || clock.getAsLong() - unansweredSince < ANSWER_MILLIS) {
+            return false;
+        }
+        unansweredSince = null;
+        waiting.clear();
+        presentUntil = clock.getAsLong();
+        return true;
+    }
+
+    @Override
+    public synchronized void close() {
+        closed = true;
+        notifyAll();
+    }
+}
