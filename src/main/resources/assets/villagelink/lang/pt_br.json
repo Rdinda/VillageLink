@@ -154,6 +154,7 @@
   "villagelink.village.far": "A vila está longe demais para contar os moradores.",
   "villagelink.village.next.closed": "A vila está fechada a moradores novos.",
   "villagelink.village.next.reputation": "Moradores novos vêm a partir de %s de reputação. Missões, trocas e defender a vila ajudam.",
+  "villagelink.village.next.unseen": "Chegue perto da vila para saber se alguém pode vir.",
   "villagelink.village.next.full": "A vila chegou a %s moradores e não recebe mais ninguém.",
   "villagelink.village.next.bed": "O próximo morador precisa de uma cama livre com espaço ao lado. A sua não conta.",
   "villagelink.village.next.bed.companion": "%s ainda não tem cama. Coloque uma para seu companheiro e outra para o próximo morador.",

@@ -13,18 +13,18 @@
 
 **Português** · [English](README.md)
 
-[Instalar](#instalar) · [Conhecer o companheiro](#conhecer-o-companheiro) · [Missões](#missões) · [Conectar a IA](#conectar-a-ia) · [Próximas etapas](#próximas-etapas)
+[Instalar](#instalar) · [Conhecer o companheiro](#conhecer-o-companheiro) · [Missões](#missões) · [A vila](#a-vila) · [Conectar a IA](#conectar-a-ia) · [Próximas etapas](#próximas-etapas)
 
 </div>
 
 <br>
 
-VillageLink é um mod para mundos singleplayer. Você dá nome a um aldeão e, a partir daí, ele tem personalidade, humor e memórias salvas com o mundo. Ele pede ajuda em missões tiradas do seu modpack e conversa pelo chat com falas próprias ou, se você conectar uma IA por [MCP](https://modelcontextprotocol.io), em conversas de verdade.
+VillageLink é um mod para mundos singleplayer. Você dá nome a um aldeão e, a partir daí, ele tem personalidade, humor e memórias salvas com o mundo. Ele pede ajuda em missões tiradas do seu modpack, a vila em volta dele cresce, e ele conversa pelo chat com falas próprias ou, se você conectar uma IA por [MCP](https://modelcontextprotocol.io), em conversas de verdade.
 
 É irmão do [BuildLink](https://github.com/Rdinda/BuildLink), e os dois podem ser instalados juntos.
 
 > [!NOTE]
-> O projeto está na segunda etapa e ainda não tem versão publicada. A vila que cresce e o jornal da cidade estão nas [próximas etapas](#próximas-etapas).
+> O projeto está na terceira etapa e ainda não tem versão publicada. O jornal da cidade está nas [próximas etapas](#próximas-etapas).
 
 ## Recursos
 
@@ -33,6 +33,7 @@ VillageLink é um mod para mundos singleplayer. Você dá nome a um aldeão e, a
 - **Personalidade e humor:** dois traços entre cinco, e um humor que acompanha o clima, a hora e o jeito como você o trata.
 - **Missões:** pedidos que cabem no seu progresso, feitos com os itens, os biomas e as dimensões do seu modpack.
 - **Amizade:** de 0 a 100, sobe com conversas, presentes e missões e desce quando você o machuca.
+- **Uma vila viva:** sua reputação atrai moradores novos, e os preços mudam conforme o que você compra e vende.
 - **Funciona sem IA:** conectar uma é opcional.
 - **Em português e inglês:** o mod e a página seguem o idioma escolhido no Minecraft.
 
@@ -56,9 +57,10 @@ Ainda não há versão publicada. Para testar, compile o mod com o [JDK 21](http
 |---|---|
 | Dar um presente | Agache e clique com o botão direito com o item na mão. Até 3 por dia |
 | Pedir ou ver as missões | `/villagelink quest` |
+| Ver a vila | `/villagelink village` |
 | Negociar | Clique com o botão direito, como sempre |
 | Mudar o nome | `/villagelink name <novo nome>` ou uma etiqueta |
-| Ver as lembranças, as missões e a conversa | `/villagelink` e **[Abrir a página do companheiro]** |
+| Ver as lembranças, as missões, a vila e a conversa | `/villagelink` e **[Abrir a página do companheiro]** |
 
 Um golpe fatal faz seu companheiro desmaiar e, se ele tiver uma cama, acordar em casa. Só `/kill`, o vazio ou outro mod podem removê-lo. Mesmo assim, as memórias ficam: dê nome a outro aldeão para trazê-las de volta.
 
@@ -73,9 +75,27 @@ Quando você não tem missões, seu companheiro propõe uma por dia do jogo, e v
 | Visitar uma dimensão, um bioma ou uma estrutura | Chegue lá |
 | Construir | Aprove a prévia no [BuildLink](https://github.com/Rdinda/BuildLink) |
 
-A recompensa é amizade e experiência, calculada pelo mod conforme o esforço. Nunca são itens, para não adiantar o progresso do modpack. Recusar só deixa seu companheiro abatido por um tempo.
+A recompensa é amizade, reputação na vila e experiência, calculada pelo mod conforme o esforço. Nunca são itens, para não adiantar o progresso do modpack. Recusar só deixa seu companheiro abatido por um tempo.
 
 Com uma IA conectada, as missões seguem a sua história e podem envolver estruturas e construções. Se o modpack tiver o FTB Quests, a IA também vê os capítulos e as missões que você já pode fazer.
+
+## A vila
+
+A vila são os 48 blocos em volta da cama do seu companheiro ou, se ele não tem uma, de onde ele vive. Não precisa ser uma vila gerada pelo jogo: uma ilha com duas camas já serve.
+
+**Reputação.** Vai de 0 a 100 e começa em 20. Sobe com missões, com a primeira troca do dia e com até 3 monstros derrotados na vila por dia. Cai quando você fere ou mata um aldeão.
+
+| Reputação | Preços | Moradores novos |
+|---|---|---|
+| 0 a 14 | 20% mais caros | Ninguém vem |
+| 15 a 29 | Os de sempre | Ninguém vem |
+| 30 a 54 | 5% mais baratos | Um a cada 3 dias do jogo |
+| 55 a 79 | 10% mais baratos | Um a cada 2 dias |
+| 80 a 100 | 15% mais baratos | Um por dia |
+
+**Moradores.** Cada um chega de dia, com nome e casa: é preciso haver uma cama livre, com espaço ao lado. A cama em que você dorme não conta, e a primeira livre é do seu companheiro. Coloque uma bancada de trabalho, como um atril ou um alto-forno, e o morador aprende a profissão dela. A vila recebe gente até ter 20 aldeões. Para não receber ninguém, clique em **[Fechar a vila a moradores novos]** em `/villagelink village`.
+
+**Preços.** O que você compra fica em falta: custa mais, e a vila paga melhor por ele. O que você vende sobra e vale menos. Cada troca muda 2%, até 24%, e a diferença some em até 3 dias. O preço novo aparece quando você abre o comércio de novo. Só valem os aldeões da vila, e nada fica alterado neles se você remover o mod.
 
 ## Conectar a IA
 
@@ -124,6 +144,7 @@ claude mcp remove --scope user villagelink
 | `search_content` | Busca itens, blocos, biomas, dimensões, estruturas e criaturas do seu modpack |
 | `player_progress` | Seu inventário, o que você fabricou, onde esteve, suas conquistas e o FTB Quests |
 | `propose_quest` | O companheiro propõe uma missão, que só você pode aceitar |
+| `village_info` | Reputação, moradores, camas livres, preços e acontecimentos da vila |
 
 </details>
 
@@ -131,7 +152,7 @@ claude mcp remove --scope user villagelink
 
 1. **Companheiro, memória e conversa:** pronto.
 2. **Missões:** pronto.
-3. **Vila viva:** reputação, moradores novos e preços que mudam.
+3. **Vila viva:** pronto.
 4. **Jornal da cidade:** o que aconteceu enquanto você estava fora, na página.
 
 As obras da vila vão usar o BuildLink, com a prévia dele e a sua aprovação.
@@ -139,7 +160,7 @@ As obras da vila vão usar o BuildLink, com a prévia dele e a sua aprovação.
 ## Segurança
 
 - O mod só aceita conexões do seu próprio computador (`127.0.0.1`).
-- A chave da IA não fala nem decide por você, não entrega itens e não altera o mundo. A página usa outra, que muda a cada vez que o jogo abre e só é entregue pelo link de `/villagelink`.
+- A chave da IA não fala nem decide por você, não entrega itens, não traz moradores, não muda preços e não altera o mundo. A página usa outra, que muda a cada vez que o jogo abre e só é entregue pelo link de `/villagelink`.
 
 ## Contribuir
 

@@ -154,6 +154,7 @@
   "villagelink.village.far": "The village is too far away to count its residents.",
   "villagelink.village.next.closed": "The village is closed to new residents.",
   "villagelink.village.next.reputation": "New residents come from reputation %s on. Quests, trades and defending the village help.",
+  "villagelink.village.next.unseen": "Go near the village to find out whether someone can come.",
   "villagelink.village.next.full": "The village has reached %s residents and takes in no one else.",
   "villagelink.village.next.bed": "The next resident needs a free bed with room beside it. The one you sleep in does not count.",
   "villagelink.village.next.bed.companion": "%s has no bed yet. Place one for them and another for the next resident.",

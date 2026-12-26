@@ -72,7 +72,6 @@ public final class VillageGameTests {
             village.tick();
             helper.assertValueEqual(village.next(), Next.REPUTATION, "ainda não conhecem o jogador");
             village.helped(10);
-            village.update();
             helper.assertValueEqual(village.next(), Next.BED, "sem cama");
             bed(helper, FOOT, HEAD);
             village.update();

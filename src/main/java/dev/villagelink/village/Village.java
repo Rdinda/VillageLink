@@ -68,7 +68,10 @@ public final class Village {
 
     /** O que falta para chegar alguém. */
     public enum Next {
-        CLOSED, REPUTATION, FULL, BED, DAYS, SOON;
+        CLOSED, REPUTATION,
+        /** A vila ainda não foi vista desde que o mundo abriu. */
+        UNSEEN,
+        FULL, BED, DAYS, SOON;
 
         public String key() {
             return name().toLowerCase(Locale.ROOT);
@@ -219,10 +222,13 @@ public final class Village {
         if (level.arrivalDays() == 0) {
             return Next.REPUTATION;
         }
-        if (people != null && people.size() >= MAX_POPULATION) {
+        if (people == null) {
+            return Next.UNSEEN;
+        }
+        if (people.size() >= MAX_POPULATION) {
             return Next.FULL;
         }
-        if (people != null && freeBeds < (companionHasBed() ? 1 : 2)) {
+        if (freeBeds < (companionHasBed() ? 1 : 2)) {
             return Next.BED;
         }
         return daysLeft() > 0 ? Next.DAYS : Next.SOON;
@@ -246,7 +252,7 @@ public final class Village {
             case FULL -> Component.translatable(key, MAX_POPULATION);
             case DAYS -> Component.translatable(key, daysLeft());
             case BED -> Component.translatable(companionHasBed() ? key : key + ".companion", companions.companion().name());
-            case CLOSED, SOON -> Component.translatable(key);
+            case CLOSED, UNSEEN, SOON -> Component.translatable(key);
         };
     }
 

@@ -80,9 +80,18 @@ Navegador (web) ───┘
 
 - Uma proposta por vez e até 3 aceitas. O jogador aceita, recusa ou pede outra, no chat ou na página.
 - Tipos: entregar itens, fabricar, visitar uma dimensão, um bioma ou uma estrutura, e construir com o BuildLink.
-- A recompensa é calculada pelo mod, pelo esforço: amizade e experiência, nunca itens. Reputação e preços entram na etapa 3.
+- A recompensa é calculada pelo mod, pelo esforço: amizade, reputação e experiência, nunca itens.
 - Sem IA, as ideias vêm de receitas com ingredientes que o jogador já teve, dos itens que o jogador já consegue, dos biomas por perto e das dimensões ao alcance.
 - O FTB Quests é opcional: com ele, a IA vê os capítulos e as missões disponíveis.
+
+## Vila
+
+- São os 48 blocos em volta da cama do companheiro. Não depende de uma vila gerada pelo jogo, para servir também a mundos de uma ilha só.
+- **Reputação:** de 0 a 100, em cinco níveis. Muda com missões, comércio, defesa e violência, e define os preços e o ritmo das chegadas.
+- **Moradores:** aldeões comuns, com nome, que chegam se houver uma cama livre. A profissão vem da bancada livre, como no jogo, o que inclui as de outros mods. O jogador pode fechar a vila.
+- **Preços:** o que o jogador compra fica em falta, e o que ele vende, em sobra. Usam o desconto temporário do jogo, só com a tela de comércio aberta, para não alterar os aldeões.
+- A IA só lê, com `village_info`.
+- Os números estão no [plano da etapa 3](../plans/2026-12-26-vila.md).
 
 ## Segurança
 
