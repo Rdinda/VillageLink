@@ -33,6 +33,7 @@ final class QuestJson {
             return entry;
         });
         json.addProperty("canAsk", quests.canAsk());
+        json.addProperty("asked", quests.isAsked());
         return json;
     }
 

@@ -92,7 +92,7 @@ public final class Companions {
 
     /** O jogador está perto o bastante para conversar. */
     public boolean isNear() {
-        return near;
+        return near && body().isPresent();
     }
 
     public ServerPlayer requireOwner() {

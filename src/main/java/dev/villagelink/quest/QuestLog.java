@@ -20,14 +20,11 @@ public final class QuestLog extends SavedData {
 
     /** A que espera a decisão do jogador. */
     private Quest proposal;
-    /** Imutável, porque o clique do cliente a lê de outra thread. */
-    private volatile List<Quest> accepted = List.of();
+    private List<Quest> accepted = List.of();
     private int lastId;
     /** O dia do jogo da última proposta. */
     private long day = -1;
     private final Set<String> visited = new LinkedHashSet<>();
-    /** A última obra recompensada, para a mesma prévia não valer duas vezes. */
-    private int lastBuild;
 
     public Optional<Quest> proposal() {
         return Optional.ofNullable(proposal);
@@ -45,10 +42,6 @@ public final class QuestLog extends SavedData {
 
     long day() {
         return day;
-    }
-
-    int lastBuild() {
-        return lastBuild;
     }
 
     int nextId() {
@@ -91,11 +84,6 @@ public final class QuestLog extends SavedData {
         }
     }
 
-    void built(int build) {
-        lastBuild = Math.max(lastBuild, build);
-        setDirty();
-    }
-
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         if (proposal != null) {
@@ -106,7 +94,6 @@ public final class QuestLog extends SavedData {
         tag.put("accepted", list);
         tag.putInt("last_id", lastId);
         tag.putLong("day", day);
-        tag.putInt("last_build", lastBuild);
         ListTag dimensions = new ListTag();
         visited.forEach(dimension -> dimensions.add(StringTag.valueOf(dimension)));
         tag.put("visited", dimensions);
@@ -125,7 +112,6 @@ public final class QuestLog extends SavedData {
         log.accepted = List.copyOf(accepted);
         log.lastId = tag.getInt("last_id");
         log.day = tag.getLong("day");
-        log.lastBuild = tag.getInt("last_build");
         tag.getList("visited", Tag.TAG_STRING).forEach(entry -> log.visited.add(entry.getAsString()));
         return log;
     }

@@ -39,6 +39,7 @@ function show(village: Village): void {
   if (!companion) return;
   message.disabled = send.disabled = !companion.present;
   ask.disabled = !companion.quests.canAsk;
+  ask.textContent = companion.quests.asked ? text.thinking : text.ask;
   const current = JSON.stringify(companion);
   if (current !== shown) {
     shown = current;

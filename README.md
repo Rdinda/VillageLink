@@ -64,7 +64,7 @@ A fatal blow makes your companion faint and, if they have a bed, wake up at home
 
 ## Quests
 
-Your companion offers one quest per game day, and you can ask for more. Each one comes with **[Accept]**, **[Refuse]** and **[Another one]** buttons, in the chat and on the page. You can have up to 3 at a time.
+When you have no quests, your companion offers one per game day, and you can ask for more. With an AI listening, the AI decides when to offer one. Each one comes with **[Accept]**, **[Refuse]** and **[Another one]** buttons, in the chat and on the page. You can have up to 3 at a time.
 
 | Quest | How to complete it |
 |---|---|

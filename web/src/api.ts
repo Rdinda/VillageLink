@@ -31,6 +31,8 @@ export interface Quests {
   proposed: Quest | null;
   accepted: Quest[];
   canAsk: boolean;
+  /** A IA está pensando em uma. */
+  asked: boolean;
 }
 
 export type Decision = 'accept' | 'refuse' | 'another' | 'abandon';

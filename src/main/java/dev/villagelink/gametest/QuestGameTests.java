@@ -60,7 +60,7 @@ public final class QuestGameTests {
             }
             int friendship = companions.companion().friendship().points();
             Quest quest = quests.propose(player, Type.COLLECT, "bread", 20, "Festa", "Traz pão?");
-            helper.assertFalse(quests.wants(Items.BREAD), "ainda não aceita");
+            helper.assertFalse(quests.deliver(player, new ItemStack(Items.BREAD)), "ainda não aceita");
             quests.accept(player, quest.id());
             ItemStack bread = new ItemStack(Items.BREAD, 12);
             helper.assertTrue(quests.deliver(player, bread) && bread.isEmpty(), "entrega parcial");
@@ -211,7 +211,7 @@ public final class QuestGameTests {
             PageApi page = new PageApi(helper.getLevel().getServer(), companions);
             companions.inbox().listen(Duration.ZERO);
             page.post("quest", "ask");
-            helper.assertTrue(companions.quests().proposal().isEmpty(), "espera a IA");
+            helper.assertTrue(companions.quests().proposal().isEmpty() && !companions.quests().canAsk(), "espera a IA");
             helper.assertValueEqual(companions.inbox().listen(Duration.ZERO).messages(), List.of("(The player asks for a quest)"), "pedido");
             companions.quests().giveUp(player);
             Quest quest = companions.quests().proposal().orElseThrow();
@@ -345,7 +345,7 @@ public final class QuestGameTests {
             buildLink("approve", approved);
             quests.tick(player);
             helper.assertValueEqual(player.totalExperience, 20, "experiência");
-            refused(helper, "quest_repeated", () -> quests.propose(player, Type.BUILD, "" + approved, 1, "Torre", "De novo?"));
+            refused(helper, "quest_build", () -> quests.propose(player, Type.BUILD, "" + approved, 1, "Torre", "De novo?"));
         });
     }
 

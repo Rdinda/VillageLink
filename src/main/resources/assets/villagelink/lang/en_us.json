@@ -112,6 +112,7 @@
   "villagelink.quest.another": "[Another one]",
   "villagelink.quest.abandon": "[Give up]",
   "villagelink.quest.ask": "[Ask for a quest]",
+  "villagelink.quest.thinking": "%s is thinking of a quest…",
   "villagelink.quest.decide": "Decide on this quest to ask for another.",
   "villagelink.quest.deliver": "To deliver, sneak and right-click %s with the item in your hand.",
   "villagelink.quest.progress": "%s: %s of %s",

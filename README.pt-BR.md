@@ -64,7 +64,7 @@ Um golpe fatal faz seu companheiro desmaiar e, se ele tiver uma cama, acordar em
 
 ## Missões
 
-Seu companheiro propõe uma missão por dia do jogo, e você pode pedir mais. Cada uma chega com os botões **[Aceitar]**, **[Recusar]** e **[Pedir outra]**, no chat e na página. Dá para ter até 3 ao mesmo tempo.
+Quando você não tem missões, seu companheiro propõe uma por dia do jogo, e você pode pedir mais. Com uma IA ouvindo, ela decide quando propor. Cada uma chega com os botões **[Aceitar]**, **[Recusar]** e **[Pedir outra]**, no chat e na página. Dá para ter até 3 ao mesmo tempo.
 
 | Missão | Como concluir |
 |---|---|

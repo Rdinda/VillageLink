@@ -22,8 +22,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * As missões do companheiro. A IA ou o próprio mod propõe; só o jogador decide. Só pode ser usada na thread do servidor,
- * exceto {@link #wants}.
+ * As missões do companheiro. A IA ou o próprio mod propõe; só o jogador decide. Só pode ser usada na thread do
+ * servidor.
  */
 public final class Quests {
     public static final int MAX_ACCEPTED = 3;
@@ -69,7 +69,16 @@ public final class Quests {
         return new Reward(effort, effort * EXPERIENCE_PER_EFFORT);
     }
 
+    /** Falso também enquanto a IA pensa em uma. */
     public boolean canAsk() {
+        return !asked && hasRoom();
+    }
+
+    public boolean isAsked() {
+        return asked;
+    }
+
+    private boolean hasRoom() {
         return companions.companion().hasBody() && log.proposal().isEmpty() && log.accepted().size() < MAX_ACCEPTED;
     }
 
@@ -86,8 +95,7 @@ public final class Quests {
     private Quest prepare(ServerPlayer player, Type type, String target, int count, String title, String story) {
         requireRoom();
         String id = type == Type.BUILD || target.contains(":") ? target : "minecraft:" + target;
-        if (log.accepted().stream().anyMatch(quest -> quest.sameGoal(type, id))
-                || type == Type.BUILD && Goals.build(id) <= log.lastBuild()) {
+        if (log.accepted().stream().anyMatch(quest -> quest.sameGoal(type, id))) {
             throw Problem.invalid("quest_repeated", id);
         }
         Goals.check(server, player, recipes, type, id, count);
@@ -121,15 +129,21 @@ public final class Quests {
         }
         requireRoom();
         if (companions.inbox().offer("(The player asks for a quest)")) {
-            asked = true;
+            think(player);
         } else {
             proposeOwn(player);
         }
     }
 
+    private void think(ServerPlayer player) {
+        asked = true;
+        player.sendSystemMessage(Component.translatable("villagelink.quest.thinking", companions.companion().name())
+                .withStyle(ChatFormatting.GRAY));
+    }
+
     /** A IA demorou demais. Verdadeiro se o que faltava era uma missão, que então vem do próprio mod. */
     public boolean giveUp(ServerPlayer player) {
-        boolean owed = asked && canAsk();
+        boolean owed = asked && hasRoom();
         asked = false;
         if (owed) {
             proposeOwn(player);
@@ -186,7 +200,7 @@ public final class Quests {
         log.propose(null);
         swapped = quest;
         if (companions.inbox().offer("(The player wants a different quest instead of: " + Goals.note(quest) + ")")) {
-            asked = true;
+            think(player);
         } else {
             proposeOwn(player);
         }
@@ -267,11 +281,6 @@ public final class Quests {
         }
     }
 
-    /** Pode ser chamado de qualquer thread. */
-    public boolean wants(Item item) {
-        return wanted(item).isPresent();
-    }
-
     private Optional<Quest> wanted(Item item) {
         return log.accepted().stream().filter(quest -> quest.type() == Type.COLLECT && Goals.item(quest.target()).orElse(null) == item)
                 .findFirst();
@@ -290,9 +299,6 @@ public final class Quests {
 
     private void complete(ServerPlayer player, Quest quest) {
         log.remove(quest);
-        if (quest.type() == Type.BUILD) {
-            log.built(Goals.build(quest.target()));
-        }
         Reward reward = reward(quest);
         player.giveExperiencePoints(reward.experience());
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
@@ -318,6 +324,9 @@ public final class Quests {
         }
         if (canAsk()) {
             return text.append(button("ask", 0, ChatFormatting.GREEN));
+        }
+        if (asked) {
+            return text.append(Component.translatable("villagelink.quest.thinking", companions.companion().name()).withStyle(ChatFormatting.GRAY));
         }
         return text.append(Component.translatable(log.proposal().isPresent() ? "villagelink.quest.decide" : "villagelink.problem.quest_full",
                 MAX_ACCEPTED).withStyle(ChatFormatting.GRAY));

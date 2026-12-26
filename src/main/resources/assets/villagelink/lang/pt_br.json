@@ -112,6 +112,7 @@
   "villagelink.quest.another": "[Pedir outra]",
   "villagelink.quest.abandon": "[Desistir]",
   "villagelink.quest.ask": "[Pedir uma missão]",
+  "villagelink.quest.thinking": "%s está pensando em uma missão…",
   "villagelink.quest.decide": "Decida sobre esta missão para pedir outra.",
   "villagelink.quest.deliver": "Para entregar, agache e clique em %s com o botão direito, com o item na mão.",
   "villagelink.quest.progress": "%s: %s de %s",
