@@ -18,7 +18,9 @@ import net.neoforged.fml.ModList;
 public final class FtbQuests {
     private static final String PACKAGE = "dev.ftb.mods.ftbquests.quest.";
     private static final int MAX_CHAPTERS = 60;
-    private static final int MAX_QUESTS = 40;
+    private static final int MAX_QUESTS = 60;
+    /** Para o primeiro capítulo não ocupar a lista inteira. */
+    private static final int MAX_PER_CHAPTER = 4;
     private static final int MAX_TASKS = 6;
 
     private static boolean incompatible;
@@ -46,7 +48,8 @@ public final class FtbQuests {
         Method title = objectType.getMethod("getTitle");
         Method percent = teamType.getMethod("getRelativeProgress", objectType);
         Method completed = teamType.getMethod("isCompleted", objectType);
-        Method canStart = teamType.getMethod("canStartTasks", questType);
+        // E não canStartTasks, que em alguns packs é verdadeiro para todas.
+        Method ready = teamType.getMethod("areDependenciesComplete", questType);
         Method tasksOf = questType.getMethod("getTasks");
         Method questsOf = Class.forName(PACKAGE + "Chapter").getMethod("getQuests");
 
@@ -70,12 +73,14 @@ public final class FtbQuests {
                 entry.addProperty("percent", (int) percent.invoke(team, chapter));
                 chapters.add(entry);
             }
+            int listed = 0;
             for (Object quest : (Collection<?>) questsOf.invoke(chapter)) {
-                if (!(boolean) visible.invoke(quest, team) || (boolean) completed.invoke(team, quest) || !(boolean) canStart.invoke(team, quest)) {
+                if (!(boolean) visible.invoke(quest, team) || (boolean) completed.invoke(team, quest) || !(boolean) ready.invoke(team, quest)) {
                     continue;
                 }
                 total++;
-                if (available.size() < MAX_QUESTS) {
+                if (listed < MAX_PER_CHAPTER && available.size() < MAX_QUESTS) {
+                    listed++;
                     JsonObject entry = new JsonObject();
                     entry.addProperty("chapter", name);
                     entry.addProperty("title", text(title.invoke(quest)));

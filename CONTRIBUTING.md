@@ -11,11 +11,11 @@ Thank you for helping! Issues and pull requests are welcome in English or Portug
 
 ## What fits the project
 
-VillageLink gives a singleplayer world a companion villager and, in the next stages, quests and a village that grows. These rules do not change:
+VillageLink gives a singleplayer world a companion villager with quests and, in the next stages, a village that grows. These rules do not change:
 
 - The mod works without an AI. The AI adds a voice, not requirements.
 - The AI's access key cannot speak or decide for the player, give items or change the world.
-- Nothing skips the progress of the modpack.
+- Nothing skips the progress of the modpack. Quest rewards are never items.
 - The mod only accepts connections from the player's own computer.
 
 ## Set up the project
@@ -40,11 +40,20 @@ The first run downloads Minecraft and NeoForge, so it takes longer. Close other 
 
 </details>
 
+<details>
+<summary><b>Test with BuildLink</b></summary>
+
+Put the BuildLink `.jar` in `run-gametest/mods` before `./gradlew runGameTestServer`. Without it, the building quest test is skipped. FTB Quests does not work with the test players, so try it with `./gradlew runClient` and the `.jar` files in `run/mods`.
+
+</details>
+
 ## Where things are
 
 | Folder | Contents |
 |---|---|
 | `src/main/java/dev/villagelink/companion` | The companion: memories, friendship, mood, lines and conversation |
+| `src/main/java/dev/villagelink/quest` | The quests: rules, goals and the ideas that work without an AI |
+| `src/main/java/dev/villagelink/compat` | Optional FTB Quests and BuildLink support, through reflection |
 | `src/main/java/dev/villagelink/mcp` and `world` | The MCP protocol, the tools the AI gets and the data for the page |
 | `src/main/java/dev/villagelink/http` | Local server and access keys |
 | `src/main/java/dev/villagelink/gametest` | Tests that run inside the game |

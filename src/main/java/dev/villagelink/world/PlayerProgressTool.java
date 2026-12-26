@@ -123,7 +123,8 @@ public final class PlayerProgressTool implements McpTool {
             if (own.isDone()) {
                 Instant when = own.getFirstProgressDate();
                 done.put(node, when == null ? Instant.EPOCH : when);
-            } else if (!display.isHidden() && node.parent() != null && progress.getOrStartProgress(node.parent().holder()).isDone()) {
+            } else if (!display.isHidden()
+                    && (node.parent() == null || progress.getOrStartProgress(node.parent().holder()).isDone())) {
                 next.add(node);
             }
         }

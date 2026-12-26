@@ -1,8 +1,12 @@
 package dev.villagelink.gametest;
 
 import com.google.gson.JsonObject;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.context.ParsedArgument;
+import com.mojang.brigadier.tree.CommandNode;
 import dev.villagelink.Problem;
 import dev.villagelink.VillageLink;
+import dev.villagelink.VillageLinkServer;
 import dev.villagelink.companion.Companion;
 import dev.villagelink.companion.Companions;
 import dev.villagelink.companion.Inbox;
@@ -16,13 +20,16 @@ import dev.villagelink.world.PageApi;
 import dev.villagelink.world.PlayerProgressTool;
 import java.lang.reflect.InvocationTargetException;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -260,11 +267,62 @@ public final class QuestGameTests {
             helper.assertValueEqual(json.getAsJsonObject("crafted").getAsJsonObject("items").get("minecraft:oak_planks").getAsInt(), 8, "fabricados");
             helper.assertValueEqual(json.getAsJsonArray("dimensions_visited").toString(), "[\"minecraft:overworld\"]", "dimensões");
             helper.assertTrue(json.getAsJsonObject("advancements").get("total").getAsInt() > 50, "conquistas");
+            helper.assertTrue(json.getAsJsonObject("advancements").getAsJsonArray("within_reach").toString().contains("minecraft:story/root"),
+                    "primeira conquista");
             helper.assertValueEqual(json.has("ftb_quests"), ModList.get().isLoaded("ftbquests"), "FTB Quests");
             if (json.has("ftb_quests")) {
                 VillageLink.LOGGER.info("FTB Quests: {}", json.get("ftb_quests"));
             }
         });
+    }
+
+    /** Cada botão do chat leva a um comando que existe e que faz o que diz. */
+    @GameTest(template = TEMPLATE, batch = "buttons")
+    public static void theChatButtonsWork(GameTestHelper helper) throws Exception {
+        ServerPlayer player = player(helper);
+        try {
+            Companions companions = VillageLinkServer.companions().orElseThrow();
+            companions.adopt(helper.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1), "Tito");
+            Quests quests = companions.quests();
+            helper.assertValueEqual(press(player, quests), 1, "pedir");
+            helper.assertValueEqual(press(player, quests), 3, "aceitar, recusar e pedir outra");
+            helper.assertValueEqual(quests.accepted().size(), 1, "aceita");
+            helper.assertValueEqual(press(player, quests), 2, "desistir e pedir");
+            helper.assertTrue(quests.accepted().isEmpty(), "desistiu");
+        } finally {
+            leave(player);
+        }
+        helper.succeed();
+    }
+
+    /** Aperta o primeiro botão. Devolve quantos havia. O servidor de testes não tem dono, então a permissão fica de fora. */
+    private static int press(ServerPlayer player, Quests quests) throws Exception {
+        List<String> commands = new ArrayList<>();
+        quests.overview().visit((style, text) -> {
+            if (style.getClickEvent() != null) {
+                commands.add(style.getClickEvent().getValue());
+            }
+            return Optional.empty();
+        }, Style.EMPTY);
+        for (String command : commands) {
+            node(player, command);
+        }
+        String[] words = commands.getFirst().substring(1).split(" ");
+        var context = new CommandContextBuilder<>(player.server.getCommands().getDispatcher(), player.createCommandSourceStack(),
+                player.server.getCommands().getDispatcher().getRoot(), 0);
+        if (words.length > 3) {
+            context.withArgument("id", new ParsedArgument<>(0, 0, Integer.parseInt(words[3])));
+        }
+        node(player, commands.getFirst()).getCommand().run(context.build(commands.getFirst()));
+        return commands.size();
+    }
+
+    private static CommandNode<CommandSourceStack> node(ServerPlayer player, String command) {
+        CommandNode<CommandSourceStack> node = player.server.getCommands().getDispatcher().getRoot();
+        for (String word : command.substring(1).split(" ")) {
+            node = Optional.ofNullable(node.getChild(word.matches("\\d+") ? "id" : word)).orElseThrow(() -> new IllegalStateException(command));
+        }
+        return node;
     }
 
     /** Só roda com o BuildLink em run-gametest/mods. */

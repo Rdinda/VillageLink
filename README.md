@@ -13,25 +13,26 @@
 
 **English** · [Português](README.pt-BR.md)
 
-[Install](#install) · [Meet your companion](#meet-your-companion) · [Connect your AI](#connect-your-ai) · [Roadmap](#roadmap)
+[Install](#install) · [Meet your companion](#meet-your-companion) · [Quests](#quests) · [Connect your AI](#connect-your-ai) · [Roadmap](#roadmap)
 
 </div>
 
 <br>
 
-VillageLink is a mod for singleplayer worlds. You name a villager, and from then on they have a personality, moods and memories that are saved with the world. They talk to you in the chat with lines of their own or, if you connect an AI through [MCP](https://modelcontextprotocol.io), in real conversations.
+VillageLink is a mod for singleplayer worlds. You name a villager, and from then on they have a personality, moods and memories that are saved with the world. They ask for help with quests made from your modpack and talk to you in the chat with lines of their own or, if you connect an AI through [MCP](https://modelcontextprotocol.io), in real conversations.
 
 It is a sibling of [BuildLink](https://github.com/Rdinda/BuildLink), and both can be installed together.
 
 > [!NOTE]
-> The project is in its first stage and has no release yet. Quests, the growing village and the town journal are in the [roadmap](#roadmap).
+> The project is in its second stage and has no release yet. The growing village and the town journal are in the [roadmap](#roadmap).
 
 ## Features
 
 - **A resident, not a menu:** your companion is a regular villager who sleeps, works, trades and runs from monsters.
 - **Memory:** gifts, injuries, your deaths, the dimensions you visited and how long you were away.
 - **Personality and mood:** two traits out of five, and a mood that follows the weather, the time of day and how you treat them.
-- **Friendship:** from 0 to 100, it goes up with conversations and gifts and down when you hurt them.
+- **Quests:** requests that fit your progress, made from the items, biomes and dimensions of your modpack.
+- **Friendship:** from 0 to 100, it goes up with conversations, gifts and quests and down when you hurt them.
 - **Works without an AI:** connecting one is optional.
 - **English and Portuguese:** the mod and the page follow the language you chose in Minecraft.
 
@@ -54,11 +55,27 @@ There is no release yet. To try it, build the mod with [JDK 21](https://adoptium
 | To | Do this |
 |---|---|
 | Give a gift | Sneak and right-click with the item in your hand. Up to 3 gifts a day |
+| Ask for or see quests | `/villagelink quest` |
 | Trade | Right-click as usual |
 | Change the name | `/villagelink name <new name>`, or a name tag |
-| See memories and the conversation | `/villagelink`, then **[Open the companion's page]** |
+| See memories, quests and the conversation | `/villagelink`, then **[Open the companion's page]** |
 
 A fatal blow makes your companion faint and, if they have a bed, wake up at home. Only `/kill`, the void or another mod can remove them. Even then the memories stay: name another villager to bring them back.
+
+## Quests
+
+Your companion offers one quest per game day, and you can ask for more. Each one comes with **[Accept]**, **[Refuse]** and **[Another one]** buttons, in the chat and on the page. You can have up to 3 at a time.
+
+| Quest | How to complete it |
+|---|---|
+| Deliver items | Sneak and right-click your companion with the items in your hand. You can do it bit by bit |
+| Craft | Make the items after accepting, at a crafting table, furnace, stonecutter or smithing table |
+| Visit a dimension, biome or structure | Get there |
+| Build | Approve the preview in [BuildLink](https://github.com/Rdinda/BuildLink) |
+
+The reward is friendship and experience, set by the mod according to the effort. It is never items, so it does not skip your modpack's progress. Refusing only makes your companion gloomy for a while.
+
+With an AI connected, quests follow your story and can involve structures and builds. If the modpack has FTB Quests, the AI also sees its chapters and the quests you can already do.
 
 ## Connect your AI
 
@@ -100,17 +117,20 @@ claude mcp remove --scope user villagelink
 
 | Tool | Purpose |
 |---|---|
-| `companion_state` | Name, profession, traits, mood, friendship, memories, recent conversation and position |
+| `companion_state` | Name, profession, traits, mood, friendship, memories, quests, recent conversation and position |
 | `listen` | Waits for you to talk to the companion |
 | `say` | The companion speaks in the chat |
 | `remember` | Saves a fact to the companion's memory |
+| `search_content` | Searches the items, blocks, biomes, dimensions, structures and entities of your modpack |
+| `player_progress` | Your inventory, what you crafted, where you have been, your advancements and FTB Quests |
+| `propose_quest` | The companion offers a quest, which only you can accept |
 
 </details>
 
 ## Roadmap
 
-1. **Companion, memory and conversation:** this version.
-2. **Quests:** made from the items, dimensions and progress of your modpack. You accept or refuse each one.
+1. **Companion, memory and conversation:** done.
+2. **Quests:** done.
 3. **A living village:** reputation, new residents and prices that change.
 4. **Town journal:** what happened while you were away, on the page.
 
