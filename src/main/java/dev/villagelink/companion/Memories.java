@@ -13,6 +13,8 @@ public final class Memories {
 
     public enum Kind {
         MET, GIFT, HURT, FAINTED, PLAYER_DIED, DIMENSION,
+        /** Uma missão concluída. */
+        QUEST,
         /** Escrita pela IA. */
         NOTE;
 
@@ -21,7 +23,7 @@ public final class Memories {
         }
     }
 
-    /** @param value o ID do item ou da dimensão, o texto da nota, ou vazio */
+    /** @param value o ID do item ou da dimensão, a missão, o texto da nota, ou vazio */
     public record Memory(Kind kind, String value, long day) {}
 
     private final List<Memory> entries;

@@ -8,7 +8,7 @@ public enum Mood {
     HURT, SCARED, HAPPY, SLEEPY, GLOOMY, CALM;
 
     /** O que mais pesa vem primeiro. Um alegre não se abate com a chuva; um medroso a teme à noite. */
-    static Mood of(boolean hurtRecently, boolean giftedRecently, boolean thunder, boolean rain, boolean night,
+    static Mood of(boolean hurtRecently, boolean giftedRecently, boolean disappointed, boolean thunder, boolean rain, boolean night,
                    List<Trait> traits) {
         if (hurtRecently) {
             return HURT;
@@ -18,6 +18,9 @@ public enum Mood {
         }
         if (giftedRecently) {
             return HAPPY;
+        }
+        if (disappointed) {
+            return GLOOMY;
         }
         if (night) {
             return SLEEPY;

@@ -101,6 +101,25 @@ public final class ConnectionGameTests {
         });
     }
 
+    /** O jogador do teste não é o dono do mundo, então só a consulta e as recusas passam por aqui. */
+    @GameTest(template = TEMPLATE, timeoutTicks = TIMEOUT_TICKS, batch = "search")
+    public static void searchesThePackAndKeepsDecisionsFromTheAi(GameTestHelper helper) {
+        adopt(helper);
+        CompletableFuture<String> items = tool("search_content", "{\"kind\":\"item\",\"query\":\"crafting table\",\"mod\":\"minecraft\"}");
+        CompletableFuture<String> dimensions = tool("search_content", "{\"kind\":\"dimension\"}");
+        CompletableFuture<String> structures = tool("search_content", "{\"kind\":\"structure\",\"query\":\"village\",\"limit\":2}");
+        CompletableFuture<String> mods = tool("search_content", "{}");
+        CompletableFuture<HttpResponse<String>> refused = page("quest", VillageLinkServer.connection().orElseThrow().mcpToken(), "ask");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(items.isDone() && dimensions.isDone() && structures.isDone() && mods.isDone() && refused.isDone(), "sem resposta");
+            helper.assertValueEqual(items.join(), "{\"total\":1,\"results\":[{\"id\":\"minecraft:crafting_table\",\"name\":\"Crafting Table\",\"craftable\":true}]}", "item");
+            helper.assertTrue(dimensions.join().contains("\"id\":\"minecraft:overworld\",\"name\":\"Overworld\""), dimensions.join());
+            helper.assertTrue(structures.join().contains("\"total\":5") && structures.join().contains("\"name\":\"Village Desert\""), structures.join());
+            helper.assertTrue(mods.join().contains("\"id\":\"minecraft\""), mods.join());
+            helper.assertValueEqual(refused.join().statusCode(), 401, "a IA não decide pelo jogador");
+        });
+    }
+
     @GameTest(template = TEMPLATE, batch = "faint")
     public static void faintsInsteadOfDying(GameTestHelper helper) {
         Villager villager = adopt(helper);

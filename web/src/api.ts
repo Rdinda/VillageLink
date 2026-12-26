@@ -13,6 +13,28 @@ export interface Line {
   time: number;
 }
 
+export interface Quest {
+  id: number;
+  /** O nome dado pela IA ou, sem ela, o próprio objetivo. */
+  title: string;
+  /** Vazio quando já é o título. */
+  objective: string;
+  story: string;
+  progress: number;
+  /** Zero quando não há o que contar, como em uma visita. */
+  count: number;
+  friendship: number;
+  experience: number;
+}
+
+export interface Quests {
+  proposed: Quest | null;
+  accepted: Quest[];
+  canAsk: boolean;
+}
+
+export type Decision = 'accept' | 'refuse' | 'another' | 'abandon';
+
 export interface Companion {
   name: string;
   /** Falso quando ele se foi e espera outro aldeão. */
@@ -24,6 +46,7 @@ export interface Companion {
   level: keyof typeof text.levelNames;
   dimension: string;
   position: [number, number, number];
+  quests: Quests;
   /** Da mais recente à mais antiga. */
   memories: Memory[];
   /** Da mais antiga à mais recente. */
@@ -76,4 +99,12 @@ export async function fetchVillage(): Promise<Village> {
 
 export async function talk(message: string): Promise<void> {
   await send('talk', { method: 'POST', body: message });
+}
+
+export async function askQuest(): Promise<void> {
+  await send('quest', { method: 'POST', body: 'ask' });
+}
+
+export async function decide(decision: Decision, id: number): Promise<void> {
+  await send('quest', { method: 'POST', body: `${decision} ${id}` });
 }

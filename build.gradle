@@ -88,6 +88,9 @@ neoForge {
             // Escuta curta, para testar o fim do prazo.
             systemProperty 'villagelink.listen', '2'
             systemProperty 'villagelink.dir', project.file('run-gametest/villagelink').absolutePath
+            // O BuildLink, se estiver em run-gametest/mods, também não pode usar a porta nem a pasta do jogo.
+            systemProperty 'buildlink.port', '0'
+            systemProperty 'buildlink.dir', project.file('run-gametest/buildlink').absolutePath
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 

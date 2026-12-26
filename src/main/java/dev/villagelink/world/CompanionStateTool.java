@@ -27,7 +27,7 @@ public final class CompanionStateTool implements McpTool {
     @Override
     public String description() {
         return "Who the companion villager is right now: name, profession, personality traits, mood, friendship with the "
-                + "player (0 to 100), memories, recent conversation and position. Read it before speaking as the companion.";
+                + "player (0 to 100), memories, quests, recent conversation and position. Read it before speaking as the companion.";
     }
 
     @Override
@@ -83,6 +83,8 @@ public final class CompanionStateTool implements McpTool {
             memories.add(entry);
         });
         json.add("memories", memories);
+
+        json.add("quests", QuestJson.forAi(companions.quests()));
 
         JsonArray conversation = new JsonArray();
         companion.lines().forEach(line -> {

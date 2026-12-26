@@ -10,12 +10,14 @@ import dev.villagelink.companion.Companions;
 import dev.villagelink.companion.Talk;
 import dev.villagelink.http.Api;
 import dev.villagelink.http.Reply;
+import dev.villagelink.quest.Quests;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.fml.loading.FMLEnvironment;
 
@@ -39,13 +41,36 @@ public final class PageApi implements Api {
 
     @Override
     public void post(String path, String body) throws Exception {
-        if (!path.equals("talk")) {
-            throw new IllegalArgumentException("Unknown action: " + path);
-        }
         ServerThread.call(server, () -> {
-            companions.hear(body);
+            switch (path) {
+                case "talk" -> companions.hear(body);
+                case "quest" -> decide(body);
+                default -> throw new IllegalArgumentException("Unknown action: " + path);
+            }
             return null;
         });
+    }
+
+    /** {@code ask}, ou a decisão seguida do número da missão, como em {@code accept 3}. */
+    private void decide(String body) {
+        ServerPlayer player = companions.requireOwner();
+        Quests quests = companions.quests();
+        if (body.equals("ask")) {
+            quests.ask(player);
+            return;
+        }
+        String[] parts = body.split(" ");
+        if (parts.length != 2 || !parts[1].matches("\\d{1,9}")) {
+            throw new IllegalArgumentException("Unknown decision: " + body);
+        }
+        int id = Integer.parseInt(parts[1]);
+        switch (parts[0]) {
+            case "accept" -> quests.accept(player, id);
+            case "refuse" -> quests.refuse(id);
+            case "another" -> quests.another(player, id);
+            case "abandon" -> quests.abandon(id);
+            default -> throw new IllegalArgumentException("Unknown decision: " + body);
+        }
     }
 
     private JsonObject village() {
@@ -86,6 +111,8 @@ public final class PageApi implements Api {
             memories.add(entry);
         });
         json.add("memories", memories);
+
+        json.add("quests", QuestJson.forPage(companions.quests()));
 
         JsonArray lines = new JsonArray();
         companion.lines().forEach(line -> {

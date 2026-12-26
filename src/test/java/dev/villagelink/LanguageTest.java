@@ -10,6 +10,7 @@ import dev.villagelink.companion.Memories;
 import dev.villagelink.companion.Mood;
 import dev.villagelink.companion.Talk;
 import dev.villagelink.companion.Trait;
+import dev.villagelink.quest.Quest;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -33,7 +34,8 @@ class LanguageTest {
 
     @Test
     void everyLineExists() {
-        List<String> subjects = new ArrayList<>(List.of("met", "hello", "back.one", "back.many", "gift", "enough", "hurt", "fainted", "memory"));
+        List<String> subjects = new ArrayList<>(List.of("met", "hello", "back.one", "back.many", "gift", "enough", "hurt", "fainted", "memory", "quest.accepted", "quest.refused",
+                "quest.abandoned", "quest.done"));
         for (Mood mood : Mood.values()) {
             subjects.add("mood." + mood.key());
         }
@@ -42,6 +44,13 @@ class LanguageTest {
         }
         for (Friendship.Level level : Friendship.Level.values()) {
             subjects.add("friendship." + level.key());
+        }
+        for (Quest.Type type : Quest.Type.values()) {
+            assertTrue(english.has("villagelink.quest.goal." + type.key()), type.key());
+            // Estruturas e obras só vêm da IA, que escreve a própria história.
+            if (type != Quest.Type.VISIT_STRUCTURE && type != Quest.Type.BUILD) {
+                subjects.add("quest." + type.key());
+            }
         }
         for (String subject : subjects) {
             for (int i = 1; i <= Talk.VARIATIONS; i++) {

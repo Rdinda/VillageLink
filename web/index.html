@@ -30,14 +30,24 @@
         <h3 data-text="memories"></h3>
         <ol id="memories"></ol>
       </section>
-      <section id="talk" data-label="conversation">
-        <h3 data-text="conversation"></h3>
-        <ol id="lines" tabindex="0" data-label="conversation"></ol>
-        <form id="form">
-          <input id="message" maxlength="256" autocomplete="off" required data-label="message" data-placeholder="message" />
-          <button type="submit" data-text="send"></button>
-        </form>
-      </section>
+      <div id="right">
+        <section id="quests" aria-labelledby="quests-title">
+          <header>
+            <h3 id="quests-title" data-text="quests"></h3>
+            <button id="ask" type="button" data-text="ask"></button>
+          </header>
+          <p id="no-quests" data-text="noQuests"></p>
+          <ol id="quest-list"></ol>
+        </section>
+        <section id="talk" data-label="conversation">
+          <h3 data-text="conversation"></h3>
+          <ol id="lines" tabindex="0" data-label="conversation"></ol>
+          <form id="form">
+            <input id="message" maxlength="256" autocomplete="off" required data-label="message" data-placeholder="message" />
+            <button type="submit" data-text="send"></button>
+          </form>
+        </section>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

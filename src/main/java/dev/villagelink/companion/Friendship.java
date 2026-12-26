@@ -86,6 +86,10 @@ public final class Friendship {
         add(GIFT);
     }
 
+    void quest(int effort) {
+        add(effort);
+    }
+
     void hurt() {
         add(HURT);
     }

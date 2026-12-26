@@ -2,12 +2,15 @@ package dev.villagelink.companion;
 
 import dev.villagelink.Problem;
 import dev.villagelink.companion.Memories.Kind;
+import dev.villagelink.quest.QuestLog;
+import dev.villagelink.quest.Quests;
 import dev.villagelink.world.Players;
 import java.util.Comparator;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -47,6 +50,8 @@ public final class Companions {
     private final Companion companion;
     private final Inbox inbox;
     private final Talk talk;
+    private final Quests quests;
+    private final Supplier<Optional<ServerPlayer>> owner;
 
     /** O aldeão que se apresentou e espera um nome. */
     private UUID candidate;
@@ -55,11 +60,18 @@ public final class Companions {
     private boolean owesReply;
     private int missing;
 
-    public Companions(MinecraftServer server, Companion companion, Inbox inbox) {
+    public Companions(MinecraftServer server, Companion companion, QuestLog quests, Inbox inbox) {
+        this(server, companion, quests, inbox, () -> Players.owner(server));
+    }
+
+    /** @param owner o jogador com quem ele fala, que nos testes não é o dono do mundo */
+    public Companions(MinecraftServer server, Companion companion, QuestLog quests, Inbox inbox, Supplier<Optional<ServerPlayer>> owner) {
+        this.owner = owner;
         this.server = server;
         this.companion = companion;
         this.inbox = inbox;
         this.talk = new Talk(new Random());
+        this.quests = new Quests(server, this, quests);
     }
 
     public Companion companion() {
@@ -68,6 +80,23 @@ public final class Companions {
 
     public Inbox inbox() {
         return inbox;
+    }
+
+    public Quests quests() {
+        return quests;
+    }
+
+    public Talk talk() {
+        return talk;
+    }
+
+    /** O jogador está perto o bastante para conversar. */
+    public boolean isNear() {
+        return near;
+    }
+
+    public ServerPlayer requireOwner() {
+        return owner.get().orElseThrow(() -> Problem.unavailable("no_player"));
     }
 
     /** O aldeão, se estiver em uma área carregada. */
@@ -86,8 +115,8 @@ public final class Companions {
     public Mood mood() {
         ServerLevel level = body().map(villager -> (ServerLevel) villager.level()).orElseGet(server::overworld);
         long now = server.overworld().getGameTime();
-        return Mood.of(now < companion.hurtUntil, now < companion.giftUntil, level.isThundering(), level.isRaining(),
-                level.isNight(), companion.traits);
+        return Mood.of(now < companion.hurtUntil, now < companion.giftUntil,
+                now < companion.disappointedUntil, level.isThundering(), level.isRaining(), level.isNight(), companion.traits);
     }
 
     public long today() {
@@ -96,11 +125,13 @@ public final class Companions {
 
     /** Uma vez por segundo. */
     public void tick() {
-        Optional<ServerPlayer> owner = Players.owner(server);
+        Optional<ServerPlayer> player = owner.get();
         if (!companion.hasBody()) {
-            owner.ifPresent(this::introduce);
+            player.ifPresent(this::introduce);
             return;
         }
+        // Antes do encontro, para o pedido não atropelar a saudação.
+        player.ifPresent(quests::tick);
         Optional<Villager> body = body();
         if (body.isEmpty()) {
             near = false;
@@ -108,7 +139,7 @@ public final class Companions {
         } else {
             missing = 0;
             follow(body.get());
-            owner.ifPresent(player -> meet(body.get(), player));
+            player.ifPresent(found -> meet(body.get(), found));
         }
         answerIfDue();
     }
@@ -118,7 +149,14 @@ public final class Companions {
      * quando pausa, e ele pausa justamente quando o jogador vai para o navegador.
      */
     public void answerIfDue() {
-        if (companion.hasBody() && (inbox.giveUp() || owesReply)) {
+        if (!companion.hasBody()) {
+            return;
+        }
+        boolean late = inbox.giveUp();
+        if (late && owner.get().filter(quests::giveUp).isPresent()) {
+            return;
+        }
+        if (late || owesReply) {
             owesReply = false;
             speak(talk.reply(companion, mood()));
         }
@@ -185,6 +223,7 @@ public final class Companions {
         if (companion.memories.all().stream().noneMatch(memory -> memory.kind() == Kind.MET)) {
             companion.memories.add(Kind.MET, "", today());
         }
+        quests.startDay();
         speak(talk.about("met"));
     }
 
@@ -275,17 +314,18 @@ public final class Companions {
         requireBody();
         speak(Component.literal(clean(text, MAX_SPEECH)));
         inbox.answered();
+        quests.answered();
         owesReply = false;
     }
 
-    private void speak(Component text) {
+    public void speak(Component text) {
         companion.addLine(false, text.getString());
-        Optional<ServerPlayer> owner = Players.owner(server);
-        owner.ifPresent(player -> player.sendSystemMessage(Component.translatable("villagelink.talk.line",
+        Optional<ServerPlayer> listener = owner.get();
+        listener.ifPresent(player -> player.sendSystemMessage(Component.translatable("villagelink.talk.line",
                 Component.literal(companion.name).withStyle(ChatFormatting.GREEN), text)));
         body().filter(villager -> !villager.isSleeping()).ifPresent(villager -> {
             villager.playSound(SoundEvents.VILLAGER_AMBIENT);
-            owner.ifPresent(player -> villager.getLookControl().setLookAt(player));
+            listener.ifPresent(player -> villager.getLookControl().setLookAt(player));
         });
     }
 
@@ -351,7 +391,7 @@ public final class Companions {
         near = false;
         owesReply = false;
         candidate = null;
-        Players.owner(server).ifPresent(player -> player.sendSystemMessage(
+        owner.get().ifPresent(player -> player.sendSystemMessage(
                 Component.translatable("villagelink.lost", companion.name).withStyle(ChatFormatting.GOLD)));
     }
 
@@ -370,20 +410,37 @@ public final class Companions {
         }
     }
 
-    private void react(String event, String subject) {
+    /** Uma missão concluída. */
+    public void thank(int effort, String quest) {
+        companion.friendship.quest(effort);
+        companion.giftUntil = server.overworld().getGameTime() + MOOD_TICKS;
+        companion.disappointedUntil = 0;
+        companion.memories.add(Kind.QUEST, quest, today());
+        companion.setDirty();
+        react("The player finished the quest: " + quest, "quest.done");
+    }
+
+    /** Recusar uma missão não custa amizade, só o deixa abatido por um tempo. */
+    public void disappoint() {
+        companion.disappointedUntil = server.overworld().getGameTime() + MOOD_TICKS;
+        companion.setDirty();
+    }
+
+    /** Conta à IA o que aconteceu ou, sem ela, comenta com uma fala local. */
+    public void react(String event, String subject) {
         if (!inbox.offer("(" + event + ")")) {
             speak(talk.about(subject));
         }
     }
 
-    private void requireBody() {
+    public void requireBody() {
         if (!companion.hasBody()) {
             throw Problem.unavailable("no_companion");
         }
     }
 
     /** Uma linha só, sem códigos de formatação nem caracteres de controle. */
-    private static String clean(String text, int limit) {
+    public static String clean(String text, int limit) {
         String clean = ChatFormatting.stripFormatting(text).replaceAll("[\\p{Cntrl}§\\s]+", " ").strip();
         if (clean.isEmpty()) {
             throw Problem.invalid("empty");

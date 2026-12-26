@@ -11,6 +11,16 @@ header p, #traits, dt, small { color: var(--muted); font-size: 13px; }
 #status:empty, [hidden] { display: none !important; }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 12px; }
 section { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+#right { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
+#talk { flex: 1; min-height: 200px; }
+#quests { flex: 0 1 auto; max-height: 50%; }
+#quests header { align-items: center; }
+#quest-list { flex: 0 1 auto; }
+#quest-list p { margin: 2px 0 4px; }
+#quest-list div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#quest-list strong { display: block; font-weight: 600; }
+#no-quests { color: var(--muted); }
+progress { display: block; width: 100%; height: 8px; margin-top: 6px; accent-color: var(--accent); }
 #profession { margin-top: -8px; }
 #traits { margin-top: -10px; }
 dl { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 6px 12px; }
@@ -24,11 +34,13 @@ form { display: flex; gap: 8px; }
 input, button { min-height: 36px; padding: 0 12px; font: inherit; color: var(--text); background: #2a333a; border: 1px solid var(--line); border-radius: 4px; }
 input { flex: 1; min-width: 0; }
 button { color: #12200b; background: var(--accent); border-color: var(--accent); font-weight: 600; cursor: pointer; }
+button.secondary { color: var(--text); background: #2a333a; border-color: var(--line); }
 :disabled { opacity: 0.6; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 700px) {
   body { height: auto; min-height: 100vh; }
   main { grid-template-columns: 1fr; }
+  #quests { max-height: none; }
   #lines { max-height: 50vh; }
   #memories { max-height: 30vh; }
 }

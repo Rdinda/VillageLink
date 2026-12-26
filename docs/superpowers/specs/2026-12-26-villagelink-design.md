@@ -71,10 +71,18 @@ Navegador (web) ───┘
 | `listen` | Espera o jogador falar | 1 |
 | `say` | O companheiro fala | 1 |
 | `remember` | Grava uma lembrança | 1 |
-| `search_content` | Busca itens, blocos, biomas, dimensões e entidades do pack | 2 |
+| `search_content` | Busca itens, blocos, biomas, dimensões, estruturas e entidades do pack | 2 |
 | `player_progress` | Conquistas, itens craftados, dimensões e FTB Quests | 2 |
 | `propose_quest` | Propõe uma missão: coletar, craftar, explorar ou construir | 2 |
 | `village_info` | População, profissões, reputação e eventos | 3 |
+
+## Missões
+
+- Uma proposta por vez e até 3 aceitas. O jogador aceita, recusa ou pede outra, no chat ou na página.
+- Tipos: entregar itens, fabricar, visitar uma dimensão, um bioma ou uma estrutura, e construir com o BuildLink.
+- A recompensa é calculada pelo mod, pelo esforço: amizade e experiência, nunca itens. Reputação e preços entram na etapa 3.
+- Sem IA, as ideias vêm de receitas com ingredientes que o jogador já teve, dos itens que o jogador já consegue, dos biomas por perto e das dimensões ao alcance.
+- O FTB Quests é opcional: com ele, a IA vê os capítulos e as missões disponíveis.
 
 ## Segurança
 

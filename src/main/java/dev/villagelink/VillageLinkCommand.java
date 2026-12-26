@@ -1,9 +1,12 @@
 package dev.villagelink;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import dev.villagelink.companion.Companions;
+import dev.villagelink.quest.Quests;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -16,7 +19,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * {@code /villagelink}: mostra o companheiro e a conexão, abre a página e copia o comando que configura a IA.
- * {@code /villagelink name}: dá nome ao companheiro. Só para o dono do mundo.
+ * {@code /villagelink name}: dá nome ao companheiro. {@code /villagelink quest}: mostra as missões e decide sobre elas. Só
+ * para o dono do mundo.
  */
 final class VillageLinkCommand {
     private VillageLinkCommand() {}
@@ -27,10 +31,43 @@ final class VillageLinkCommand {
                         && source.getServer().isSingleplayerOwner(source.getPlayer().getGameProfile()))
                 .executes(VillageLinkCommand::show)
                 .then(Commands.literal("name").then(Commands.argument("name", StringArgumentType.greedyString())
-                        .executes(VillageLinkCommand::name))));
+                        .executes(VillageLinkCommand::name)))
+                .then(Commands.literal("quest")
+                        .executes(context -> run(context, (player, companions) -> {
+                            companions.requireBody();
+                            context.getSource().sendSuccess(companions.quests()::overview, false);
+                        }))
+                        .then(Commands.literal("ask")
+                                .executes(context -> run(context, (player, companions) -> companions.quests().ask(player))))
+                        .then(decision("accept", Quests::accept))
+                        .then(decision("refuse", (quests, player, id) -> quests.refuse(id)))
+                        .then(decision("another", Quests::another))
+                        .then(decision("abandon", (quests, player, id) -> quests.abandon(id)))));
+    }
+
+    private interface Action {
+        void run(ServerPlayer player, Companions companions);
+    }
+
+    private interface Decision {
+        void run(Quests quests, ServerPlayer player, int id);
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> decision(String name, Decision decision) {
+        return Commands.literal(name).then(Commands.argument("id", IntegerArgumentType.integer(1))
+                .executes(context -> run(context, (player, companions) ->
+                        decision.run(companions.quests(), player, IntegerArgumentType.getInteger(context, "id")))));
     }
 
     private static int name(CommandContext<CommandSourceStack> context) {
+        return run(context, (player, companions) -> {
+            companions.name(player, StringArgumentType.getString(context, "name"));
+            context.getSource().sendSuccess(() -> Component.translatable("villagelink.named", companions.companion().name())
+                    .withStyle(ChatFormatting.GRAY), false);
+        });
+    }
+
+    private static int run(CommandContext<CommandSourceStack> context, Action action) {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayer();
         var companions = VillageLinkServer.companions();
@@ -38,9 +75,7 @@ final class VillageLinkCommand {
             return 0;
         }
         try {
-            companions.get().name(player, StringArgumentType.getString(context, "name"));
-            source.sendSuccess(() -> Component.translatable("villagelink.named", companions.get().companion().name())
-                    .withStyle(ChatFormatting.GRAY), false);
+            action.run(player, companions.get());
             return Command.SINGLE_SUCCESS;
         } catch (IllegalStateException | IllegalArgumentException e) {
             source.sendFailure(Problem.describe(e));

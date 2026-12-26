@@ -43,9 +43,10 @@ public final class Companion extends SavedData {
     /** Quando o jogador esteve por perto pela última vez: no relógio real e no dia do jogo. */
     long seenMillis;
     long seenDay;
-    /** Até quando, no tempo do jogo, um ferimento ou um presente pesam no humor. */
+    /** Até quando, no tempo do jogo, um ferimento, um presente ou uma missão recusada pesam no humor. */
     long hurtUntil;
     long giftUntil;
+    long disappointedUntil;
     private final List<Line> lines = new ArrayList<>();
 
     public Companion() {
@@ -128,6 +129,7 @@ public final class Companion extends SavedData {
         tag.putLong("seen_day", seenDay);
         tag.putLong("hurt_until", hurtUntil);
         tag.putLong("gift_until", giftUntil);
+        tag.putLong("disappointed_until", disappointedUntil);
 
         ListTag memoryList = new ListTag();
         for (Memory memory : memories.all()) {
@@ -165,6 +167,7 @@ public final class Companion extends SavedData {
         companion.seenDay = tag.getLong("seen_day");
         companion.hurtUntil = tag.getLong("hurt_until");
         companion.giftUntil = tag.getLong("gift_until");
+        companion.disappointedUntil = tag.getLong("disappointed_until");
 
         List<Memory> memories = new ArrayList<>();
         for (Tag entry : tag.getList("memories", Tag.TAG_COMPOUND)) {

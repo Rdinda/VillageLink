@@ -1,5 +1,18 @@
 import './style.css';
-import { type Companion, fetchVillage, openSession, Rejected, talk, Unauthorized, type Village } from './api';
+import {
+  askQuest,
+  type Companion,
+  type Decision,
+  decide,
+  fetchVillage,
+  openSession,
+  type Quest,
+  type Quests,
+  Rejected,
+  talk,
+  Unauthorized,
+  type Village,
+} from './api';
 import { followGame, number, text, translatePage } from './text';
 
 const REFRESH_MILLIS = 2000;
@@ -11,6 +24,7 @@ const status = find('status');
 const form = find<HTMLFormElement>('form');
 const message = find<HTMLInputElement>('message');
 const send = form.querySelector('button')!;
+const ask = find<HTMLButtonElement>('ask');
 
 /** O que já está desenhado, para não refazer as listas nem perder a rolagem a cada consulta. */
 let shown = '';
@@ -24,6 +38,7 @@ function show(village: Village): void {
   status.textContent = !companion ? text.noCompanion : companion.present ? '' : text.gone(companion.name);
   if (!companion) return;
   message.disabled = send.disabled = !companion.present;
+  ask.disabled = !companion.quests.canAsk;
   const current = JSON.stringify(companion);
   if (current !== shown) {
     shown = current;
@@ -40,6 +55,8 @@ function showCompanion(companion: Companion): void {
   find<HTMLMeterElement>('friendship').value = companion.friendship;
   set('place', text.position(...companion.position, companion.dimension.replace(/^minecraft:/, '')));
 
+  showQuests(companion.quests, companion.present);
+
   find('memories').replaceChildren(
     ...companion.memories.map((memory) => entry(text.day(number(memory.day)), memory.text)),
   );
@@ -55,6 +72,49 @@ function showCompanion(companion: Companion): void {
     }),
   );
   if (atEnd) lines.scrollTop = lines.scrollHeight;
+}
+
+function showQuests({ proposed, accepted }: Quests, present: boolean): void {
+  find('no-quests').hidden = proposed !== null || accepted.length > 0;
+  const items = accepted.map((quest) => showQuest(quest, present ? ['abandon'] : []));
+  if (proposed) items.unshift(showQuest(proposed, present ? ['accept', 'refuse', 'another'] : [], text.proposed));
+  find('quest-list').replaceChildren(...items);
+}
+
+function showQuest(quest: Quest, decisions: Decision[], label = ''): HTMLLIElement {
+  const item = document.createElement('li');
+  const line = (tag: string, content: string) => {
+    if (!content) return;
+    const element = document.createElement(tag);
+    element.textContent = content;
+    item.append(element);
+  };
+  line('small', label);
+  line('strong', quest.title);
+  line('p', quest.story);
+  line('small', quest.objective);
+  if (!label && quest.count) {
+    const bar = document.createElement('progress');
+    bar.max = quest.count;
+    bar.value = quest.progress;
+    bar.setAttribute('aria-label', quest.title);
+    item.append(bar);
+    line('small', text.progress(number(quest.progress), number(quest.count)));
+  }
+  line('small', text.reward(number(quest.friendship), number(quest.experience)));
+  const buttons = document.createElement('div');
+  buttons.append(
+    ...decisions.map((decision) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text[decision];
+      button.className = decision === 'accept' ? '' : 'secondary';
+      button.addEventListener('click', () => act(button, () => decide(decision, quest.id)));
+      return button;
+    }),
+  );
+  item.append(buttons);
+  return item;
 }
 
 /** Sempre como texto: nada do que o jogador ou a IA escrevem vira HTML. */
@@ -78,6 +138,20 @@ async function refresh(): Promise<void> {
     fail(error);
   }
 }
+
+/** Uma recusa do jogo fica à vista até a próxima consulta. */
+async function act(button: HTMLButtonElement, action: () => Promise<void>): Promise<void> {
+  button.disabled = true;
+  try {
+    await action();
+    await refresh();
+  } catch (error) {
+    fail(error);
+    button.disabled = false;
+  }
+}
+
+ask.addEventListener('click', () => act(ask, askQuest));
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

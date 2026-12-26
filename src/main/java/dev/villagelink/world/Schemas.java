@@ -3,8 +3,9 @@ package dev.villagelink.world;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 
-/** JSON Schemas das ferramentas, que recebem no máximo um texto. */
+/** O que as ferramentas recebem. */
 final class Schemas {
     private Schemas() {}
 
@@ -37,5 +38,18 @@ final class Schemas {
             throw new IllegalArgumentException(name + " must be a string");
         }
         return value.getAsString();
+    }
+
+    static int integer(JsonObject arguments, String name, int fallback, int min, int max) {
+        if (!arguments.has(name)) {
+            return fallback;
+        }
+        if (arguments.get(name) instanceof JsonPrimitive value && value.isNumber()) {
+            double number = value.getAsDouble();
+            if (number == Math.rint(number) && number >= min && number <= max) {
+                return (int) number;
+            }
+        }
+        throw new IllegalArgumentException(name + " must be an integer between " + min + " and " + max);
     }
 }

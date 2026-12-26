@@ -2,6 +2,7 @@ package dev.villagelink.companion;
 
 import dev.villagelink.companion.Memories.Kind;
 import dev.villagelink.companion.Memories.Memory;
+import dev.villagelink.quest.Goals;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -30,8 +31,8 @@ public final class Talk {
         return days == 1 ? line("back.one") : line("back.many", days);
     }
 
-    Component about(String event) {
-        return line(event);
+    public Component about(String event, Object... details) {
+        return line(event, details);
     }
 
     /** Uma resposta qualquer que combine com quem ele é e com o que está acontecendo. */
@@ -54,6 +55,7 @@ public final class Talk {
                 yield id != null && BuiltInRegistries.ITEM.containsKey(id)
                         ? BuiltInRegistries.ITEM.get(id).getDescription() : memory.value();
             }
+            case QUEST -> Goals.describeNote(memory.value());
             default -> memory.value();
         };
         return Component.translatable("villagelink.memory." + memory.kind().key(), value);

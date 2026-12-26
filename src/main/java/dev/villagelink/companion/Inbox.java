@@ -13,6 +13,8 @@ public final class Inbox implements AutoCloseable {
     /** Tempo para a IA pensar entre uma escuta e outra sem ser dada como ausente. */
     static final long PRESENCE_MILLIS = 90_000;
     static final long ANSWER_MILLIS = 30_000;
+    /** Consultar o pack dá mais tempo à IA, mas só até aqui. */
+    static final long MAX_ANSWER_MILLIS = 120_000;
 
     private final LongSupplier clock;
     private final List<String> waiting = new ArrayList<>();
@@ -23,6 +25,7 @@ public final class Inbox implements AutoCloseable {
     private long presentUntil;
     /** Quando a mensagem mais antiga sem resposta chegou. */
     private Long unansweredSince;
+    private long answerBy;
 
     public Inbox() {
         this(() -> System.nanoTime() / 1_000_000);
@@ -77,20 +80,37 @@ public final class Inbox implements AutoCloseable {
         waiting.add(message);
         if (unansweredSince == null) {
             unansweredSince = clock.getAsLong();
+            answerBy = unansweredSince + ANSWER_MILLIS;
         }
         notifyAll();
         return true;
     }
 
+    /** A IA está consultando o jogo para responder. */
+    public synchronized void working() {
+        long now = clock.getAsLong();
+        stay();
+        if (unansweredSince != null) {
+            answerBy = Math.min(unansweredSince + MAX_ANSWER_MILLIS, now + ANSWER_MILLIS);
+        }
+    }
+
     /** A IA falou. */
     public synchronized void answered() {
         unansweredSince = null;
-        presentUntil = Math.max(presentUntil, clock.getAsLong() + PRESENCE_MILLIS);
+        stay();
+    }
+
+    /** Só para quem já estava ouvindo: uma IA que fala uma vez, sem escutar, não receberia as próximas mensagens. */
+    private void stay() {
+        if (isAttended()) {
+            presentUntil = Math.max(presentUntil, clock.getAsLong() + PRESENCE_MILLIS);
+        }
     }
 
     /** Verdadeiro uma vez, quando a IA demorou demais. O que ela não buscou é descartado. */
     public synchronized boolean giveUp() {
-        if (unansweredSince == null || clock.getAsLong() - unansweredSince < ANSWER_MILLIS) {
+        if (unansweredSince == null || clock.getAsLong() < answerBy) {
             return false;
         }
         unansweredSince = null;

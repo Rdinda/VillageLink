@@ -59,6 +59,28 @@ class InboxTest {
     }
 
     @Test
+    void waitsLongerForAnAiThatIsWorkingButNotForever() throws Exception {
+        inbox.listen(Duration.ZERO);
+        inbox.offer("(The player asks for a quest)");
+        for (long waited = 0; waited < Inbox.MAX_ANSWER_MILLIS - Inbox.ANSWER_MILLIS; waited += Inbox.ANSWER_MILLIS) {
+            now += Inbox.ANSWER_MILLIS - 1;
+            inbox.working();
+            now++;
+            assertFalse(inbox.giveUp());
+        }
+        now += Inbox.ANSWER_MILLIS;
+        inbox.working();
+        assertTrue(inbox.giveUp());
+    }
+
+    @Test
+    void anAiThatOnlySpeaksDoesNotCountAsListening() {
+        inbox.working();
+        inbox.answered();
+        assertFalse(inbox.offer("oi"));
+    }
+
+    @Test
     void doesNotGiveUpAfterAnAnswer() throws Exception {
         inbox.listen(Duration.ZERO);
         inbox.offer("oi");

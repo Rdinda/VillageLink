@@ -1,6 +1,7 @@
 package dev.villagelink;
 
 import dev.villagelink.companion.Companions;
+import dev.villagelink.quest.Goals;
 import dev.villagelink.world.Players;
 import java.util.Optional;
 import net.minecraft.server.MinecraftServer;
@@ -10,9 +11,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -56,10 +54,10 @@ final class CompanionEvents {
         }
     }
 
-    /** Presente: agachado, com o item na mão. O cliente também cancela, para não comer o item em seguida. */
+    /** Presente ou entrega de uma missão: agachado, com o item na mão. O cliente também cancela, para não comer o item em seguida. */
     private static void onInteract(PlayerInteractEvent.EntityInteract event) {
         if (event.getHand() != InteractionHand.MAIN_HAND || !event.getEntity().isSecondaryUseActive()
-                || event.getItemStack().isEmpty() || hasOwnUse(event.getItemStack().getItem())) {
+                || event.getItemStack().isEmpty() || Goals.hasOwnUse(event.getItemStack().getItem())) {
             return;
         }
         companionOf(event.getTarget()).ifPresent(companions -> {
@@ -67,15 +65,13 @@ final class CompanionEvents {
                 if (!isOwner(player)) {
                     return;
                 }
-                companions.receive(event.getItemStack());
+                if (!companions.quests().deliver(player, event.getItemStack())) {
+                    companions.receive(event.getItemStack());
+                }
             }
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
         });
-    }
-
-    private static boolean hasOwnUse(Item item) {
-        return item == Items.NAME_TAG || item == Items.LEAD || item instanceof SpawnEggItem;
     }
 
     /** Antes da morte, porque um aldeão que morre já perdeu a cama e o trabalho. O {@code /kill} e o vazio passam. */
