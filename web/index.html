@@ -12,24 +12,52 @@
     </header>
     <p id="status" role="status" data-text="connecting"></p>
     <main id="companion" hidden>
-      <section id="who" aria-labelledby="name">
-        <h2 id="name"></h2>
-        <p id="profession"></p>
-        <p id="traits"></p>
-        <dl>
-          <dt data-text="mood"></dt>
-          <dd id="mood"></dd>
-          <dt data-text="friendship"></dt>
-          <dd>
-            <span id="level"></span>
-            <meter id="friendship" min="0" max="100" data-label="friendship"></meter>
-          </dd>
-          <dt data-text="place"></dt>
-          <dd id="place"></dd>
-        </dl>
-        <h3 data-text="memories"></h3>
-        <ol id="memories"></ol>
-      </section>
+      <div id="left">
+        <section id="who" aria-labelledby="name">
+          <h2 id="name"></h2>
+          <p id="profession"></p>
+          <p id="traits"></p>
+          <dl>
+            <dt data-text="mood"></dt>
+            <dd id="mood"></dd>
+            <dt data-text="friendship"></dt>
+            <dd>
+              <span id="level"></span>
+              <meter id="friendship" min="0" max="100" data-label="friendship"></meter>
+            </dd>
+            <dt data-text="place"></dt>
+            <dd id="place"></dd>
+          </dl>
+          <h3 data-text="memories"></h3>
+          <ol id="memories"></ol>
+        </section>
+        <section id="town" aria-labelledby="town-title">
+          <header>
+            <h3 id="town-title" data-text="town"></h3>
+            <button id="arrivals" type="button" class="secondary"></button>
+          </header>
+          <dl>
+            <dt data-text="reputation"></dt>
+            <dd>
+              <span id="town-level"></span>
+              <meter id="reputation" min="0" max="100" data-label="reputation"></meter>
+            </dd>
+            <dt data-text="residents"></dt>
+            <dd id="population"></dd>
+            <dt data-text="beds"></dt>
+            <dd id="beds"></dd>
+            <dt data-text="prices"></dt>
+            <dd id="price"></dd>
+          </dl>
+          <p id="next"></p>
+          <ul id="people" data-label="residents"></ul>
+          <div id="goods-box">
+            <h4 data-text="goods"></h4>
+            <ul id="goods"></ul>
+            <small data-text="goodsHint"></small>
+          </div>
+        </section>
+      </div>
       <div id="right">
         <section id="quests" aria-labelledby="quests-title">
           <header>

@@ -24,6 +24,7 @@ export interface Quest {
   /** Zero quando não há o que contar, como em uma visita. */
   count: number;
   friendship: number;
+  reputation: number;
   experience: number;
 }
 
@@ -55,6 +56,31 @@ export interface Companion {
   lines: Line[];
 }
 
+export interface Person {
+  /** Vazio para quem nunca ganhou um nome. */
+  name: string;
+  profession: string;
+  /** O dia em que chegou, ou -1 se já morava na vila. */
+  day: number;
+}
+
+/** A vila em volta do companheiro. Os textos já vêm no idioma do jogo. */
+export interface Town {
+  reputation: number;
+  level: string;
+  /** Quanto a reputação muda os preços, em porcentagem. */
+  price: number;
+  /** Aceita moradores novos. */
+  open: boolean;
+  /** O que falta para chegar alguém. */
+  next: string;
+  beds: number;
+  /** Nulo se a vila ainda não foi vista desde que o mundo abriu. */
+  people: Person[] | null;
+  /** Positivo é o que está em falta. */
+  goods: { name: string; percent: number }[];
+}
+
 export interface Village {
   world: string;
   /** O idioma escolhido no jogo, como `pt_br`. */
@@ -64,6 +90,8 @@ export interface Village {
   /** Há uma IA ouvindo. */
   attended: boolean;
   companion: Companion | null;
+  /** Nulo sem um companheiro presente. */
+  town: Town | null;
 }
 
 /** A página não tem uma chave válida; é preciso abri-la pelo jogo. */
@@ -109,4 +137,8 @@ export async function askQuest(): Promise<void> {
 
 export async function decide(decision: Decision, id: number): Promise<void> {
   await send('quest', { method: 'POST', body: `${decision} ${id}` });
+}
+
+export async function setArrivals(open: boolean): Promise<void> {
+  await send('arrivals', { method: 'POST', body: open ? 'open' : 'close' });
 }

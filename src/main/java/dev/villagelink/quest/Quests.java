@@ -31,7 +31,7 @@ public final class Quests {
     public static final int MAX_STORY = 300;
     private static final int EXPERIENCE_PER_EFFORT = 10;
 
-    public record Reward(int friendship, int experience) {}
+    public record Reward(int friendship, int reputation, int experience) {}
 
     private final MinecraftServer server;
     private final Companions companions;
@@ -66,7 +66,7 @@ public final class Quests {
 
     public static Reward reward(Quest quest) {
         int effort = Goals.effort(quest.type(), quest.target(), quest.count());
-        return new Reward(effort, effort * EXPERIENCE_PER_EFFORT);
+        return new Reward(effort, effort, effort * EXPERIENCE_PER_EFFORT);
     }
 
     /** Falso também enquanto a IA pensa em uma. */
@@ -302,7 +302,8 @@ public final class Quests {
         Reward reward = reward(quest);
         player.giveExperiencePoints(reward.experience());
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
-        player.sendSystemMessage(Component.translatable("villagelink.quest.done", Goals.title(quest), reward.friendship(), reward.experience())
+        player.sendSystemMessage(Component.translatable("villagelink.quest.done", Goals.title(quest), reward.friendship(), reward.reputation(),
+                        reward.experience())
                 .withStyle(ChatFormatting.GREEN));
         companions.thank(reward.friendship(), Goals.note(quest));
     }
@@ -339,7 +340,7 @@ public final class Quests {
             text.append("\n").append(Goals.objective(quest.type(), quest.target(), quest.count()).withStyle(ChatFormatting.GRAY));
         }
         return text.append("\n")
-                .append(Component.translatable("villagelink.quest.reward", reward.friendship(), reward.experience()).withStyle(ChatFormatting.GRAY))
+                .append(Component.translatable("villagelink.quest.reward", reward.friendship(), reward.reputation(), reward.experience()).withStyle(ChatFormatting.GRAY))
                 .append("\n").append(button("accept", quest.id(), ChatFormatting.GREEN))
                 .append(" ").append(button("refuse", quest.id(), ChatFormatting.RED))
                 .append(" ").append(button("another", quest.id(), ChatFormatting.AQUA));

@@ -11,6 +11,8 @@ import dev.villagelink.companion.Mood;
 import dev.villagelink.companion.Talk;
 import dev.villagelink.companion.Trait;
 import dev.villagelink.quest.Quest;
+import dev.villagelink.village.Reputation;
+import dev.villagelink.village.Village;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -35,7 +37,7 @@ class LanguageTest {
     @Test
     void everyLineExists() {
         List<String> subjects = new ArrayList<>(List.of("met", "hello", "back.one", "back.many", "gift", "enough", "hurt", "fainted", "memory", "quest.accepted", "quest.refused",
-                "quest.abandoned", "quest.done"));
+                "quest.abandoned", "quest.done", "village.arrived", "village.died", "village.turned", "village.cured"));
         for (Mood mood : Mood.values()) {
             subjects.add("mood." + mood.key());
         }
@@ -44,6 +46,14 @@ class LanguageTest {
         }
         for (Friendship.Level level : Friendship.Level.values()) {
             subjects.add("friendship." + level.key());
+        }
+        for (Reputation.Level level : Reputation.Level.values()) {
+            subjects.add("reputation." + level.key());
+            assertTrue(english.has("villagelink.reputation." + level.key()), level.key());
+            assertTrue(english.has("villagelink.village.level." + level.key()), level.key());
+        }
+        for (Village.Next next : Village.Next.values()) {
+            assertTrue(english.has("villagelink.village.next." + next.key()), next.key());
         }
         for (Quest.Type type : Quest.Type.values()) {
             assertTrue(english.has("villagelink.quest.goal." + type.key()), type.key());

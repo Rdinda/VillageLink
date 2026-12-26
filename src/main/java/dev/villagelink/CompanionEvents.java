@@ -2,6 +2,7 @@ package dev.villagelink;
 
 import dev.villagelink.companion.Companions;
 import dev.villagelink.quest.Goals;
+import dev.villagelink.village.Village;
 import dev.villagelink.world.Players;
 import java.util.Optional;
 import net.minecraft.server.MinecraftServer;
@@ -10,18 +11,22 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-/** Leva ao companheiro o que acontece no jogo. */
+/** Leva ao companheiro e à vila o que acontece no jogo. */
 final class CompanionEvents {
     private static final int TICKS_PER_SECOND = 20;
 
@@ -35,7 +40,10 @@ final class CompanionEvents {
         bus.addListener(CompanionEvents::onDamage);
         bus.addListener(CompanionEvents::onDeath);
         bus.addListener(CompanionEvents::onConversion);
+        bus.addListener(CompanionEvents::onConverted);
         bus.addListener(CompanionEvents::onLeave);
+        bus.addListener(CompanionEvents::onOpenTrades);
+        bus.addListener(CompanionEvents::onTrade);
         bus.addListener(CompanionEvents::onChangedDimension);
     }
 
@@ -83,6 +91,7 @@ final class CompanionEvents {
                 event.setNewDamage(0);
                 if (event.getSource().getEntity() instanceof ServerPlayer) {
                     companions.hurt();
+                    companions.village().hurt(villager);
                 }
                 companions.faint(villager);
             });
@@ -92,6 +101,9 @@ final class CompanionEvents {
     private static void onDamage(LivingDamageEvent.Post event) {
         if (event.getSource().getEntity() instanceof ServerPlayer && event.getNewDamage() > 0) {
             companionOf(event.getEntity()).ifPresent(Companions::hurt);
+            if (event.getEntity() instanceof Villager villager) {
+                village().ifPresent(village -> village.hurt(villager));
+            }
         }
     }
 
@@ -108,6 +120,13 @@ final class CompanionEvents {
                 companions.faint(villager);
             });
         }
+        if (!event.isCanceled() && event.getSource().getEntity() instanceof ServerPlayer player && isOwner(player)) {
+            if (event.getEntity() instanceof Villager villager) {
+                village().ifPresent(village -> village.killed(villager));
+            } else if (event.getEntity() instanceof Enemy) {
+                village().ifPresent(village -> village.defended(event.getEntity()));
+            }
+        }
     }
 
     /** Um raio o transformaria em bruxa. */
@@ -117,12 +136,32 @@ final class CompanionEvents {
         }
     }
 
+    private static void onConverted(LivingConversionEvent.Post event) {
+        village().ifPresent(village -> village.converted(event.getEntity(), event.getOutcome()));
+    }
+
+    /** O jogo envia os preços à tela logo depois deste evento. */
+    private static void onOpenTrades(PlayerContainerEvent.Open event) {
+        if (event.getContainer() instanceof MerchantMenu && event.getEntity() instanceof ServerPlayer player && isOwner(player)) {
+            village().ifPresent(village -> village.price(player));
+        }
+    }
+
+    private static void onTrade(TradeWithVillagerEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && isOwner(player)) {
+            village().ifPresent(village -> village.traded(event.getAbstractVillager(), event.getMerchantOffer()));
+        }
+    }
+
     private static void onLeave(EntityLeaveLevelEvent event) {
         Entity entity = event.getEntity();
         if (event.getLevel().isClientSide()) {
             return;
         }
         boolean destroyed = entity.getRemovalReason() != null && entity.getRemovalReason().shouldDestroy();
+        if (destroyed) {
+            village().ifPresent(village -> village.left(entity.getUUID()));
+        }
         companionOf(entity).ifPresent(companions -> {
             if (destroyed) {
                 companions.lost();
@@ -136,6 +175,10 @@ final class CompanionEvents {
         if (event.getEntity() instanceof ServerPlayer player && isOwner(player)) {
             VillageLinkServer.companions().ifPresent(companions -> companions.playerEntered(event.getTo().location().toString()));
         }
+    }
+
+    private static Optional<Village> village() {
+        return VillageLinkServer.companions().map(Companions::village);
     }
 
     private static Optional<Companions> companionOf(Entity entity) {

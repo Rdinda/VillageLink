@@ -29,6 +29,7 @@ final class QuestJson {
             entry.addProperty("count", quest.type().countsItems() ? quest.count() : 0);
             Quests.Reward reward = Quests.reward(quest);
             entry.addProperty("friendship", reward.friendship());
+            entry.addProperty("reputation", reward.reputation());
             entry.addProperty("experience", reward.experience());
             return entry;
         });

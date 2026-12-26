@@ -16,7 +16,9 @@ public final class Memories {
         /** Uma missão concluída. */
         QUEST,
         /** Escrita pela IA. */
-        NOTE;
+        NOTE,
+        /** Um morador chegou à vila ou morreu. */
+        NEIGHBOR, MOURNED;
 
         public String key() {
             return name().toLowerCase(Locale.ROOT);

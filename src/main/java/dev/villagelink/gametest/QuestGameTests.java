@@ -16,6 +16,7 @@ import dev.villagelink.quest.Quest;
 import dev.villagelink.quest.Quest.Type;
 import dev.villagelink.quest.QuestLog;
 import dev.villagelink.quest.Quests;
+import dev.villagelink.village.VillageData;
 import dev.villagelink.world.PageApi;
 import dev.villagelink.world.PlayerProgressTool;
 import java.lang.reflect.InvocationTargetException;
@@ -400,7 +401,7 @@ public final class QuestGameTests {
     }
 
     private static Companions companions(GameTestHelper helper, QuestLog log, ServerPlayer player) {
-        Companions companions = new Companions(helper.getLevel().getServer(), new Companion(), log, new Inbox(), () -> Optional.of(player));
+        Companions companions = new Companions(helper.getLevel().getServer(), new Companion(), log, new VillageData(), new Inbox(), () -> Optional.of(player));
         companions.adopt(helper.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1), "Tito");
         return companions;
     }

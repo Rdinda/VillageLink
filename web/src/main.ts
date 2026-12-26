@@ -9,11 +9,13 @@ import {
   type Quest,
   type Quests,
   Rejected,
+  setArrivals,
   talk,
+  type Town,
   Unauthorized,
   type Village,
 } from './api';
-import { followGame, number, text, translatePage } from './text';
+import { change, followGame, number, text, translatePage } from './text';
 
 const REFRESH_MILLIS = 2000;
 
@@ -25,13 +27,16 @@ const form = find<HTMLFormElement>('form');
 const message = find<HTMLInputElement>('message');
 const send = form.querySelector('button')!;
 const ask = find<HTMLButtonElement>('ask');
+const arrivals = find<HTMLButtonElement>('arrivals');
 
 /** O que já está desenhado, para não refazer as listas nem perder a rolagem a cada consulta. */
 let shown = '';
+/** O que o botão da vila faz: abrir ou fechar. */
+let opens = false;
 
 function show(village: Village): void {
   followGame(village.language);
-  const { companion } = village;
+  const { companion, town } = village;
   set('world', village.world);
   set('attended', companion ? (village.attended ? text.attended : text.unattended) : '');
   find('companion').hidden = !companion;
@@ -40,10 +45,13 @@ function show(village: Village): void {
   message.disabled = send.disabled = !companion.present;
   ask.disabled = !companion.quests.canAsk;
   ask.textContent = companion.quests.asked ? text.thinking : text.ask;
-  const current = JSON.stringify(companion);
+  arrivals.disabled = false;
+  const current = JSON.stringify([companion, town]);
   if (current !== shown) {
     shown = current;
     showCompanion(companion);
+    find('town').hidden = !town;
+    if (town) showTown(town);
   }
 }
 
@@ -75,6 +83,32 @@ function showCompanion(companion: Companion): void {
   if (atEnd) lines.scrollTop = lines.scrollHeight;
 }
 
+function showTown(town: Town): void {
+  opens = !town.open;
+  arrivals.textContent = opens ? text.open : text.close;
+  set('town-level', `${town.level} (${number(town.reputation)})`);
+  find<HTMLMeterElement>('reputation').value = town.reputation;
+  set('population', town.people ? number(town.people.length) : text.farTown);
+  set('beds', town.people ? number(town.beds) : text.farTown);
+  set('price', town.price ? text.reputationPrice(change(town.price)) : text.samePrices);
+  set('next', town.next);
+  find('people').replaceChildren(
+    ...(town.people ?? []).map(({ name, profession, day }) =>
+      name ? entry(day < 0 ? profession : text.since(profession, number(day)), name) : entry('', profession),
+    ),
+  );
+  find('goods-box').hidden = town.goods.length === 0;
+  find('goods').replaceChildren(
+    ...town.goods.map((good) => {
+      const item = document.createElement('li');
+      const percent = document.createElement('strong');
+      percent.textContent = change(good.percent);
+      item.append(`${good.name} `, percent);
+      return item;
+    }),
+  );
+}
+
 function showQuests({ proposed, accepted }: Quests, present: boolean): void {
   find('no-quests').hidden = proposed !== null || accepted.length > 0;
   const items = accepted.map((quest) => showQuest(quest, present ? ['abandon'] : []));
@@ -102,7 +136,7 @@ function showQuest(quest: Quest, decisions: Decision[], label = ''): HTMLLIEleme
     item.append(bar);
     line('small', text.progress(number(quest.progress), number(quest.count)));
   }
-  line('small', text.reward(number(quest.friendship), number(quest.experience)));
+  line('small', text.reward(number(quest.friendship), number(quest.reputation), number(quest.experience)));
   const buttons = document.createElement('div');
   buttons.append(
     ...decisions.map((decision) => {
@@ -153,6 +187,7 @@ async function act(button: HTMLButtonElement, action: () => Promise<void>): Prom
 }
 
 ask.addEventListener('click', () => act(ask, askQuest));
+arrivals.addEventListener('click', () => act(arrivals, () => setArrivals(opens)));
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

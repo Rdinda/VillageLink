@@ -7,6 +7,7 @@ import dev.villagelink.companion.Inbox;
 import dev.villagelink.companion.Memories.Kind;
 import dev.villagelink.companion.Mood;
 import dev.villagelink.quest.QuestLog;
+import dev.villagelink.village.VillageData;
 import dev.villagelink.world.PageApi;
 import java.time.Duration;
 import java.util.List;
@@ -143,7 +144,7 @@ public final class CompanionGameTests {
     }
 
     private static Companions companion(GameTestHelper helper) {
-        Companions companions = new Companions(helper.getLevel().getServer(), new Companion(), new QuestLog(), new Inbox());
+        Companions companions = new Companions(helper.getLevel().getServer(), new Companion(), new QuestLog(), new VillageData(), new Inbox());
         companions.adopt(helper.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1), "Tito");
         return companions;
     }

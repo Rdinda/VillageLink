@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * {@code /villagelink}: mostra o companheiro e a conexão, abre a página e copia o comando que configura a IA.
  * {@code /villagelink name}: dá nome ao companheiro. {@code /villagelink quest}: mostra as missões e decide sobre elas. Só
- * para o dono do mundo.
+ * para o dono do mundo. {@code /villagelink village}: mostra a vila e a abre ou fecha a moradores novos.
  */
 final class VillageLinkCommand {
     private VillageLinkCommand() {}
@@ -42,7 +42,11 @@ final class VillageLinkCommand {
                         .then(decision("accept", Quests::accept))
                         .then(decision("refuse", (quests, player, id) -> quests.refuse(id)))
                         .then(decision("another", Quests::another))
-                        .then(decision("abandon", (quests, player, id) -> quests.abandon(id)))));
+                        .then(decision("abandon", (quests, player, id) -> quests.abandon(id))))
+                .then(Commands.literal("village")
+                        .executes(VillageLinkCommand::village)
+                        .then(Commands.literal("open").executes(context -> setOpen(context, true)))
+                        .then(Commands.literal("close").executes(context -> setOpen(context, false)))));
     }
 
     private interface Action {
@@ -65,6 +69,15 @@ final class VillageLinkCommand {
             context.getSource().sendSuccess(() -> Component.translatable("villagelink.named", companions.companion().name())
                     .withStyle(ChatFormatting.GRAY), false);
         });
+    }
+
+    private static int village(CommandContext<CommandSourceStack> context) {
+        return run(context, (player, companions) -> player.sendSystemMessage(companions.village().overview()));
+    }
+
+    private static int setOpen(CommandContext<CommandSourceStack> context, boolean open) {
+        run(context, (player, companions) -> companions.village().setOpen(open));
+        return village(context);
     }
 
     private static int run(CommandContext<CommandSourceStack> context, Action action) {

@@ -7,6 +7,7 @@ import dev.villagelink.http.LocalServer;
 import dev.villagelink.http.Tickets;
 import dev.villagelink.mcp.McpProtocol;
 import dev.villagelink.quest.QuestLog;
+import dev.villagelink.village.VillageData;
 import dev.villagelink.world.CompanionStateTool;
 import dev.villagelink.world.ListenTool;
 import dev.villagelink.world.PageApi;
@@ -15,6 +16,7 @@ import dev.villagelink.world.ProposeQuestTool;
 import dev.villagelink.world.RememberTool;
 import dev.villagelink.world.SayTool;
 import dev.villagelink.world.SearchContentTool;
+import dev.villagelink.world.VillageInfoTool;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -33,7 +35,8 @@ public final class VillageLinkServer {
                     + "shared memories. Save what matters with remember. When the player asks for a quest, or "
                     + "when it fits the story, read player_progress, confirm the target with search_content and call "
                     + "propose_quest with a small next step for that player. Only the player accepts or refuses. The game "
-                    + "sets the reward. You cannot give items or change the world, so do not promise it.";
+                    + "sets the reward. Read village_info to talk about the neighbors, the prices and what the player "
+                    + "can do for the village to grow. You cannot give items or change the world, so do not promise it.";
 
     /** Vale enquanto o jogo estiver aberto e nunca vai para o disco, onde a IA poderia lê-la. */
     private static final String PAGE_TOKEN = ConnectionSettings.randomToken();
@@ -61,7 +64,8 @@ public final class VillageLinkServer {
         }
         Companions opened = new Companions(server,
                 server.overworld().getDataStorage().computeIfAbsent(Companion.FACTORY, Companion.FILE),
-                server.overworld().getDataStorage().computeIfAbsent(QuestLog.FACTORY, QuestLog.FILE), new Inbox());
+                server.overworld().getDataStorage().computeIfAbsent(QuestLog.FACTORY, QuestLog.FILE),
+                server.overworld().getDataStorage().computeIfAbsent(VillageData.FACTORY, VillageData.FILE), new Inbox());
         companions = opened;
         try {
             ConnectionSettings settings = ConnectionSettings.loadOrCreate(ConnectionSettings.defaultFile());
@@ -70,7 +74,7 @@ public final class VillageLinkServer {
                     List.of(new CompanionStateTool(server, opened), new ListenTool(opened.inbox()),
                             new SayTool(server, opened), new RememberTool(server, opened),
                             new SearchContentTool(server, opened), new PlayerProgressTool(server, opened),
-                            new ProposeQuestTool(server, opened)));
+                            new ProposeQuestTool(server, opened), new VillageInfoTool(server, opened)));
             int port = Integer.getInteger("villagelink.port", settings.port());
             LocalServer http = new LocalServer(port, settings.token(), PAGE_TOKEN, protocol,
                     new PageApi(server, opened), new Tickets());

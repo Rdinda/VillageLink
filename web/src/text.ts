@@ -15,7 +15,21 @@ const en = {
   abandon: 'Give up',
   proposed: 'New quest',
   progress: (done: string, total: string) => `${done} of ${total}`,
-  reward: (friendship: string, experience: string) => `Reward: +${friendship} friendship and +${experience} experience`,
+  reward: (friendship: string, reputation: string, experience: string) =>
+    `Reward: +${friendship} friendship, +${reputation} reputation and +${experience} experience`,
+  town: 'Village',
+  reputation: 'Reputation',
+  residents: 'Residents',
+  beds: 'Free beds',
+  prices: 'Prices',
+  open: 'Accept new residents',
+  close: 'Close to new residents',
+  farTown: 'Too far away to count',
+  since: (profession: string, day: string) => `${profession} · since day ${day}`,
+  samePrices: 'Usual prices',
+  reputationPrice: (percent: string) => `${percent} for your reputation`,
+  goods: 'Scarce or plentiful goods',
+  goodsHint: 'What is scarce costs more and sells for more. What is plentiful, the opposite.',
   conversation: 'Conversation',
   message: 'Say something…',
   send: 'Send',
@@ -51,7 +65,21 @@ const pt: typeof en = {
   abandon: 'Desistir',
   proposed: 'Nova missão',
   progress: (done, total) => `${done} de ${total}`,
-  reward: (friendship, experience) => `Recompensa: +${friendship} de amizade e +${experience} de experiência`,
+  reward: (friendship, reputation, experience) =>
+    `Recompensa: +${friendship} de amizade, +${reputation} de reputação e +${experience} de experiência`,
+  town: 'Vila',
+  reputation: 'Reputação',
+  residents: 'Moradores',
+  beds: 'Camas livres',
+  prices: 'Preços',
+  open: 'Receber moradores novos',
+  close: 'Fechar a moradores novos',
+  farTown: 'Longe demais para contar',
+  since: (profession, day) => `${profession} · desde o dia ${day}`,
+  samePrices: 'Preços de sempre',
+  reputationPrice: (percent) => `${percent} pela sua reputação`,
+  goods: 'Em falta ou sobrando',
+  goodsHint: 'O que falta custa mais e é mais bem pago. O que sobra, o contrário.',
   conversation: 'Conversa',
   message: 'Diga alguma coisa…',
   send: 'Enviar',
@@ -83,6 +111,10 @@ export function followGame(language: string): void {
 }
 
 export const number = (value: number) => value.toLocaleString(text.locale);
+
+/** Uma mudança de preço, sempre com o sinal. */
+export const change = (percent: number) =>
+  (percent / 100).toLocaleString(text.locale, { style: 'percent', signDisplay: 'exceptZero' });
 
 /** Preenche o que está em `data-text`, `data-label` e `data-placeholder` no HTML. */
 export function translatePage(): void {

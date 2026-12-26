@@ -3,6 +3,7 @@ package dev.villagelink.companion;
 import dev.villagelink.companion.Memories.Kind;
 import dev.villagelink.companion.Memories.Memory;
 import dev.villagelink.quest.Goals;
+import dev.villagelink.village.Reputation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -36,8 +37,9 @@ public final class Talk {
     }
 
     /** Uma resposta qualquer que combine com quem ele é e com o que está acontecendo. */
-    Component reply(Companion companion, Mood mood) {
-        List<String> subjects = new ArrayList<>(List.of("mood." + mood.key(), "friendship." + companion.friendship.level().key()));
+    Component reply(Companion companion, Mood mood, Reputation.Level reputation) {
+        List<String> subjects = new ArrayList<>(List.of("mood." + mood.key(), "friendship." + companion.friendship.level().key(),
+                "reputation." + reputation.key()));
         companion.traits.forEach(trait -> subjects.add("trait." + trait.key()));
         List<Memory> events = companion.memories.all().stream()
                 .filter(memory -> memory.kind() != Kind.MET && memory.kind() != Kind.NOTE).toList();

@@ -4,6 +4,8 @@ import dev.villagelink.Problem;
 import dev.villagelink.companion.Memories.Kind;
 import dev.villagelink.quest.QuestLog;
 import dev.villagelink.quest.Quests;
+import dev.villagelink.village.Village;
+import dev.villagelink.village.VillageData;
 import dev.villagelink.world.Players;
 import java.util.Comparator;
 import java.util.Locale;
@@ -51,6 +53,7 @@ public final class Companions {
     private final Inbox inbox;
     private final Talk talk;
     private final Quests quests;
+    private final Village village;
     private final Supplier<Optional<ServerPlayer>> owner;
 
     /** O aldeão que se apresentou e espera um nome. */
@@ -60,18 +63,20 @@ public final class Companions {
     private boolean owesReply;
     private int missing;
 
-    public Companions(MinecraftServer server, Companion companion, QuestLog quests, Inbox inbox) {
-        this(server, companion, quests, inbox, () -> Players.owner(server));
+    public Companions(MinecraftServer server, Companion companion, QuestLog quests, VillageData village, Inbox inbox) {
+        this(server, companion, quests, village, inbox, () -> Players.owner(server));
     }
 
     /** @param owner o jogador com quem ele fala, que nos testes não é o dono do mundo */
-    public Companions(MinecraftServer server, Companion companion, QuestLog quests, Inbox inbox, Supplier<Optional<ServerPlayer>> owner) {
+    public Companions(MinecraftServer server, Companion companion, QuestLog quests, VillageData village, Inbox inbox,
+                      Supplier<Optional<ServerPlayer>> owner) {
         this.owner = owner;
         this.server = server;
         this.companion = companion;
         this.inbox = inbox;
         this.talk = new Talk(new Random());
         this.quests = new Quests(server, this, quests);
+        this.village = new Village(server, this, village, owner);
     }
 
     public Companion companion() {
@@ -84,6 +89,10 @@ public final class Companions {
 
     public Quests quests() {
         return quests;
+    }
+
+    public Village village() {
+        return village;
     }
 
     public Talk talk() {
@@ -141,6 +150,7 @@ public final class Companions {
             follow(body.get());
             player.ifPresent(found -> meet(body.get(), found));
         }
+        village.tick();
         answerIfDue();
     }
 
@@ -158,7 +168,7 @@ public final class Companions {
         }
         if (late || owesReply) {
             owesReply = false;
-            speak(talk.reply(companion, mood()));
+            speak(talk.reply(companion, mood(), village.data().reputation().level()));
         }
     }
 
@@ -335,6 +345,11 @@ public final class Companions {
         companion.setDirty();
     }
 
+    public void remember(Kind kind, String value) {
+        companion.memories.add(kind, value, today());
+        companion.setDirty();
+    }
+
     /** Fica com um item da pilha, que perde uma unidade. Falso quando já ganhou o bastante hoje. */
     public boolean receive(ItemStack stack) {
         if (!companion.friendship.acceptsGift(today())) {
@@ -413,6 +428,7 @@ public final class Companions {
     /** Uma missão concluída. */
     public void thank(int effort, String quest) {
         companion.friendship.quest(effort);
+        village.helped(effort);
         companion.giftUntil = server.overworld().getGameTime() + MOOD_TICKS;
         companion.disappointedUntil = 0;
         companion.memories.add(Kind.QUEST, quest, today());
@@ -427,9 +443,9 @@ public final class Companions {
     }
 
     /** Conta à IA o que aconteceu ou, sem ela, comenta com uma fala local. */
-    public void react(String event, String subject) {
+    public void react(String event, String subject, Object... details) {
         if (!inbox.offer("(" + event + ")")) {
-            speak(talk.about(subject));
+            speak(talk.about(subject, details));
         }
     }
 

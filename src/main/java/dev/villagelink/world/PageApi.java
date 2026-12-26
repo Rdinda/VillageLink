@@ -11,14 +11,12 @@ import dev.villagelink.companion.Talk;
 import dev.villagelink.http.Api;
 import dev.villagelink.http.Reply;
 import dev.villagelink.quest.Quests;
+import dev.villagelink.village.Village;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.locale.Language;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
 import net.neoforged.fml.loading.FMLEnvironment;
 
 /** O que a página mostra e o que o jogador faz nela. */
@@ -45,6 +43,11 @@ public final class PageApi implements Api {
             switch (path) {
                 case "talk" -> companions.hear(body);
                 case "quest" -> decide(body);
+                case "arrivals" -> companions.village().setOpen(switch (body) {
+                    case "open" -> true;
+                    case "close" -> false;
+                    default -> throw new IllegalArgumentException("Unknown decision: " + body);
+                });
                 default -> throw new IllegalArgumentException("Unknown action: " + path);
             }
             return null;
@@ -81,6 +84,7 @@ public final class PageApi implements Api {
         json.addProperty("today", companions.today());
         json.addProperty("attended", companions.inbox().isAttended());
         json.add("companion", companions.companion().exists() ? describe(companions) : JsonNull.INSTANCE);
+        json.add("town", companions.companion().hasBody() ? VillageJson.forPage(companions.village()) : JsonNull.INSTANCE);
         return json;
     }
 
@@ -89,7 +93,7 @@ public final class PageApi implements Api {
         JsonObject json = new JsonObject();
         json.addProperty("name", companion.name());
         json.addProperty("present", companion.hasBody());
-        json.addProperty("profession", profession(companion.profession()).getString());
+        json.addProperty("profession", Village.professionName(companion.profession()).getString());
         JsonArray traits = new JsonArray();
         companion.traits().forEach(trait -> traits.add(trait.key()));
         json.add("traits", traits);
@@ -124,13 +128,5 @@ public final class PageApi implements Api {
         });
         json.add("lines", lines);
         return json;
-    }
-
-    /** A mesma chave que o jogo usa no título da tela de comércio. */
-    private static Component profession(String id) {
-        ResourceLocation location = ResourceLocation.parse(id);
-        String name = location.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)
-                ? location.getPath() : location.getNamespace() + "." + location.getPath();
-        return Component.translatableWithFallback(EntityType.VILLAGER.getDescriptionId() + "." + name, location.getPath());
     }
 }
