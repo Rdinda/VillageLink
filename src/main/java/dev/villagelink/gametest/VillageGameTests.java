@@ -1,7 +1,10 @@
 package dev.villagelink.gametest;
 
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.villagelink.VillageLink;
+import dev.villagelink.VillageLinkServer;
 import dev.villagelink.companion.Companion;
 import dev.villagelink.companion.Companions;
 import dev.villagelink.companion.Inbox;
@@ -32,6 +35,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
@@ -45,6 +49,7 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
@@ -199,6 +204,49 @@ public final class VillageGameTests {
         });
     }
 
+    /** O comando usa o companheiro do mundo, não o do teste. */
+    @GameTest(template = TEMPLATE, batch = "village_command")
+    public static void theCommandShowsAndClosesTheVillage(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        try {
+            Companions companions = VillageLinkServer.companions().orElseThrow();
+            companions.adopt(helper.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1), "Tito");
+            Village village = companions.village();
+            Villager merchant = merchant(helper);
+            village.tick();
+            village.update();
+            village.traded(merchant, wheat());
+            village.traded(merchant, new MerchantOffer(new ItemCost(Items.EMERALD, 1), new ItemStack(Items.BREAD), 100, 0, 0.05F));
+            String text = village.overview().getString();
+            for (String part : List.of("Newcomer", "Residents: ", "Bread", "+2%", "Wheat", "-2%", "[Close the village")) {
+                helper.assertTrue(text.contains(part), part + " em " + text);
+            }
+            helper.assertFalse(text.contains("villagelink."), "sem tradução: " + text);
+            run(player, "/villagelink village close");
+            helper.assertFalse(village.data().isOpen(), "fechada");
+            helper.assertTrue(village.overview().getString().contains("[Open the village"), "oferece abrir");
+            run(player, "/villagelink village open");
+            helper.assertTrue(village.data().isOpen(), "aberta");
+            run(player, "/villagelink village");
+        } finally {
+            player.server.getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    /** O servidor de testes não tem dono, então a permissão fica de fora. */
+    private static void run(ServerPlayer player, String command) {
+        try {
+            var context = new CommandContextBuilder<>(player.server.getCommands().getDispatcher(), player.createCommandSourceStack(),
+                    player.server.getCommands().getDispatcher().getRoot(), 0);
+            if (QuestGameTests.node(player, command).getCommand().run(context.build(command)) != 1) {
+                throw new IllegalStateException("Recusado: " + command);
+            }
+        } catch (CommandSyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Pelos eventos do jogo: o corpo muda, o morador é o mesmo. */
     @GameTest(template = TEMPLATE, batch = "village_zombie")
     public static void aZombieIsStillTheSameNeighbor(GameTestHelper helper) {
@@ -221,12 +269,24 @@ public final class VillageGameTests {
             try {
                 Villager villager = (Villager) helper.getLevel().getEntity(resident.id());
                 ZombieVillager zombie = villager.convertTo(EntityType.ZOMBIE_VILLAGER, false);
-                net.neoforged.neoforge.event.EventHooks.onLivingConvert(villager, zombie);
+                EventHooks.onLivingConvert(villager, zombie);
                 village.tick();
+                helper.assertTrue(zombie.isPersistenceRequired(), "não some antes da cura");
+                int points = village.data().reputation().points();
+                village.defended(zombie);
+                helper.assertValueEqual(village.data().reputation().points(), points, "matar o morador não é defesa");
                 helper.assertValueEqual(village.data().residents(), List.of(new Resident(zombie.getUUID(), resident.name(), resident.day())),
                         "o mesmo morador");
                 helper.assertValueEqual(village.data().events().getLast().kind(), Kind.TURNED, "acontecimento");
-                zombie.discard();
+                ZombieVillager sick = zombie;
+                Villager cured = sick.convertTo(EntityType.VILLAGER, false);
+                EventHooks.onLivingConvert(sick, cured);
+                village.tick();
+                helper.assertTrue(village.data().resident(cured.getUUID()).isPresent(), "curado");
+                helper.assertValueEqual(village.data().events().getLast().kind(), Kind.CURED, "acontecimento");
+                Witch witch = cured.convertTo(EntityType.WITCH, false);
+                EventHooks.onLivingConvert(cured, witch);
+                witch.discard();
                 village.tick();
                 helper.assertTrue(village.data().residents().isEmpty(), "se foi");
                 helper.assertValueEqual(village.data().events().getLast().kind(), Kind.DIED, "acontecimento");

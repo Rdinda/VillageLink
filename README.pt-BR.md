@@ -95,7 +95,7 @@ A vila são os 48 blocos em volta da cama do seu companheiro ou, se ele não tem
 
 **Moradores.** Cada um chega de dia, com nome e casa: é preciso haver uma cama livre, com espaço ao lado. A cama em que você dorme não conta, e a primeira livre é do seu companheiro. Coloque uma bancada de trabalho, como um atril ou um alto-forno, e o morador aprende a profissão dela. A vila recebe gente até ter 20 aldeões. Para não receber ninguém, clique em **[Fechar a vila a moradores novos]** em `/villagelink village`.
 
-**Preços.** O que você compra fica em falta: custa mais, e a vila paga melhor por ele. O que você vende sobra e vale menos. Cada troca muda 2%, até 24%, e a diferença some em até 3 dias. O preço novo aparece quando você abre o comércio de novo. Só valem os aldeões da vila, e nada fica alterado neles se você remover o mod.
+**Preços.** O que você compra fica em falta: custa mais, e a vila paga melhor por ele. O que você vende sobra e vale menos. Cada troca muda 2%, até 24%, e a diferença some em até 3 dias. Como o jogo só cobra itens inteiros, uma mudança pequena pode não aparecer em um preço baixo. O preço novo aparece quando você abre o comércio de novo. Só valem os aldeões da vila, e nada fica alterado neles se você remover o mod.
 
 ## Conectar a IA
 

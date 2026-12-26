@@ -318,7 +318,7 @@ public final class QuestGameTests {
         return commands.size();
     }
 
-    private static CommandNode<CommandSourceStack> node(ServerPlayer player, String command) {
+    static CommandNode<CommandSourceStack> node(ServerPlayer player, String command) {
         CommandNode<CommandSourceStack> node = player.server.getCommands().getDispatcher().getRoot();
         for (String word : command.substring(1).split(" ")) {
             node = Optional.ofNullable(node.getChild(word.matches("\\d+") ? "id" : word)).orElseThrow(() -> new IllegalStateException(command));

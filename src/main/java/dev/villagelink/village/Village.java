@@ -36,6 +36,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.item.ItemStack;
@@ -208,6 +209,10 @@ public final class Village {
     }
 
     private static Optional<Vec3> standingSpot(ServerLevel level, BlockPos bed) {
+        // Ler um bloco distante obrigaria o jogo a carregá-lo.
+        if (!level.isLoaded(bed)) {
+            return Optional.empty();
+        }
         BlockState state = level.getBlockState(bed);
         return state.getBlock() instanceof BedBlock && level.dimensionType().bedWorks()
                 ? BedBlock.findStandUpPosition(EntityType.VILLAGER, level, bed, state.getValue(BedBlock.FACING), 0)
@@ -267,6 +272,8 @@ public final class Village {
             EventHooks.finalizeMobSpawn(villager, level, level.getCurrentDifficultyAt(bed.getKey()), MobSpawnType.EVENT, null);
             String name = newName();
             villager.setCustomName(Component.literal(name));
+            // Vale também para o zumbi que ele possa virar, que sem isto sumiria antes de uma cura.
+            villager.setPersistenceRequired();
             if (!level.addFreshEntity(villager)) {
                 return;
             }
@@ -298,8 +305,11 @@ public final class Village {
         data.resident(id).ifPresent(gone::add);
     }
 
-    /** Virou zumbi ou foi curado. */
+    /** Virou zumbi ou foi curado. Uma bruxa não tem cura: o morador se foi. */
     public void converted(LivingEntity before, LivingEntity after) {
+        if (!(after instanceof Villager || after instanceof ZombieVillager)) {
+            return;
+        }
         data.resident(before.getUUID()).ifPresent(resident -> {
             gone.remove(resident);
             data.replace(resident, new Resident(after.getUUID(), resident.name(), resident.day()));
@@ -344,7 +354,8 @@ public final class Village {
 
     /** O jogador derrotou um monstro. */
     public void defended(Entity monster) {
-        if (isInside(monster)) {
+        // Acabar com um morador que virou zumbi não é defender a vila.
+        if (isInside(monster) && data.resident(monster.getUUID()).isEmpty()) {
             change(() -> data.reputation.defend(companions.today()));
         }
     }

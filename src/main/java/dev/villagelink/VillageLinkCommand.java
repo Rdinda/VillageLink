@@ -76,8 +76,10 @@ final class VillageLinkCommand {
     }
 
     private static int setOpen(CommandContext<CommandSourceStack> context, boolean open) {
-        run(context, (player, companions) -> companions.village().setOpen(open));
-        return village(context);
+        return run(context, (player, companions) -> {
+            companions.village().setOpen(open);
+            player.sendSystemMessage(companions.village().overview());
+        });
     }
 
     private static int run(CommandContext<CommandSourceStack> context, Action action) {

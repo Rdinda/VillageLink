@@ -95,7 +95,7 @@ The village is the 48 blocks around your companion's bed or, without one, around
 
 **Residents.** Each one arrives during the day, with a name and a home: there must be a free bed with room beside it. The bed you sleep in does not count, and the first free one belongs to your companion. Place a job block, such as a lectern or a blast furnace, and the resident learns its profession. The village takes people in until it has 20 villagers. To keep everyone out, click **[Close the village to new residents]** in `/villagelink village`.
 
-**Prices.** What you buy becomes scarce: it costs more, and the village pays better for it. What you sell piles up and is worth less. Each trade changes 2%, up to 24%, and the difference fades within 3 days. The new price shows when you open the trades again. Only villagers of the village are affected, and nothing in them stays changed if you remove the mod.
+**Prices.** What you buy becomes scarce: it costs more, and the village pays better for it. What you sell piles up and is worth less. Each trade changes 2%, up to 24%, and the difference fades within 3 days. The game only charges whole items, so a small change may not show in a low price. The new price shows when you open the trades again. Only villagers of the village are affected, and nothing in them stays changed if you remove the mod.
 
 ## Connect your AI
 
