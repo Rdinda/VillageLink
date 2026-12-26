@@ -12,11 +12,19 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -101,6 +109,23 @@ public final class ConnectionGameTests {
         helper.assertTrue(villager.isAlive() && !villager.isRemoved(), "continua vivo");
         helper.assertTrue(companions().companion().isBody(villager.getUUID()), "continua o companheiro");
         helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = "home")
+    public static void faintingKeepsTheBed(GameTestHelper helper) {
+        Villager villager = adopt(helper);
+        helper.setBlock(0, 2, 2, Blocks.RED_BED.defaultBlockState().setValue(BedBlock.PART, BedPart.HEAD));
+        BlockPos bed = helper.absolutePos(new BlockPos(0, 2, 2));
+        PoiManager places = helper.getLevel().getPoiManager();
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(places.take(type -> type.is(PoiTypes.HOME), (type, pos) -> pos.equals(bed), bed, 1).isPresent(), "cama livre");
+            villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(helper.getLevel().dimension(), bed));
+            villager.hurt(helper.getLevel().damageSources().lava(), 1000);
+            helper.assertValueEqual(places.getFreeTickets(bed), 0, "a cama continua dele");
+            helper.assertTrue(villager.isAlive() && villager.blockPosition().closerThan(bed, 1.5), "acorda em casa");
+            helper.assertValueEqual(companions().companion().position(), villager.blockPosition(), "posição");
+            helper.succeed();
+        });
     }
 
     @GameTest(template = TEMPLATE, batch = "kill")

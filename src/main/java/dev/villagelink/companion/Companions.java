@@ -110,7 +110,15 @@ public final class Companions {
             follow(body.get());
             owner.ifPresent(player -> meet(body.get(), player));
         }
-        if (inbox.giveUp() || owesReply) {
+        answerIfDue();
+    }
+
+    /**
+     * A fala local, quando a IA não está ou não respondeu. A página também chama, porque o jogo para de contar os ticks
+     * quando pausa, e ele pausa justamente quando o jogador vai para o navegador.
+     */
+    public void answerIfDue() {
+        if (companion.hasBody() && (inbox.giveUp() || owesReply)) {
             owesReply = false;
             speak(talk.reply(companion, mood()));
         }
@@ -180,9 +188,15 @@ public final class Companions {
         speak(talk.about("met"));
     }
 
-    private void follow(Villager villager) {
+    /** Sem isto, um teleporte para uma área descarregada pareceria um sumiço. */
+    public void locate(Entity villager) {
         companion.dimension = villager.level().dimension();
         companion.position = villager.blockPosition();
+        companion.setDirty();
+    }
+
+    private void follow(Villager villager) {
+        locate(villager);
         companion.profession = BuiltInRegistries.VILLAGER_PROFESSION.getKey(villager.getVillagerData().getProfession()).toString();
         // Uma etiqueta usada nele também muda o nome.
         if (villager.getCustomName() != null && !villager.getCustomName().getString().isBlank()) {
@@ -323,6 +337,7 @@ public final class Companions {
                 .filter(home -> home.dimension() == villager.level().dimension())
                 .map(GlobalPos::pos)
                 .ifPresent(bed -> villager.teleportTo(bed.getX() + 0.5, bed.getY() + 0.6, bed.getZ() + 0.5));
+        locate(villager);
         companion.memories.add(Kind.FAINTED, "", today());
         companion.setDirty();
         speak(talk.about("fainted"));

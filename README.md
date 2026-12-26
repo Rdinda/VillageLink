@@ -58,7 +58,7 @@ There is no release yet. To try it, build the mod with [JDK 21](https://adoptium
 | Change the name | `/villagelink name <new name>`, or a name tag |
 | See memories and the conversation | `/villagelink`, then **[Open the companion's page]** |
 
-A fatal blow makes your companion faint and wake up at home. Only `/kill`, the void or another mod can remove them. Even then the memories stay: name another villager to bring them back.
+A fatal blow makes your companion faint and, if they have a bed, wake up at home. Only `/kill`, the void or another mod can remove them. Even then the memories stay: name another villager to bring them back.
 
 ## Connect your AI
 

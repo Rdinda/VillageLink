@@ -33,8 +33,11 @@ public final class Inbox implements AutoCloseable {
         this.presentUntil = clock.getAsLong();
     }
 
-    /** Espera o jogador falar. Vazio quando o prazo acaba, outra escuta começa ou o mundo fecha. */
-    public synchronized List<String> listen(Duration timeout) throws InterruptedException {
+    /** @param replaced outra escuta tomou o lugar desta */
+    public record Heard(List<String> messages, boolean replaced) {}
+
+    /** Espera o jogador falar. Sem mensagens quando o prazo acaba, outra escuta começa ou o mundo fecha. */
+    public synchronized Heard listen(Duration timeout) throws InterruptedException {
         int self = ++listener;
         listening = true;
         notifyAll();
@@ -48,9 +51,9 @@ public final class Inbox implements AutoCloseable {
                 wait(left);
             }
             if (self != listener) {
-                return List.of();
+                return new Heard(List.of(), true);
             }
-            List<String> heard = List.copyOf(waiting);
+            Heard heard = new Heard(List.copyOf(waiting), false);
             waiting.clear();
             return heard;
         } finally {

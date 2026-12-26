@@ -58,7 +58,7 @@ Ainda não há versão publicada. Para testar, compile o mod com o [JDK 21](http
 | Mudar o nome | `/villagelink name <novo nome>` ou uma etiqueta |
 | Ver as lembranças e a conversa | `/villagelink` e **[Abrir a página do companheiro]** |
 
-Um golpe fatal faz seu companheiro desmaiar e acordar em casa. Só `/kill`, o vazio ou outro mod podem removê-lo. Mesmo assim, as memórias ficam: dê nome a outro aldeão para trazê-las de volta.
+Um golpe fatal faz seu companheiro desmaiar e, se ele tiver uma cama, acordar em casa. Só `/kill`, o vazio ou outro mod podem removê-lo. Mesmo assim, as memórias ficam: dê nome a outro aldeão para trazê-las de volta.
 
 ## Conectar a IA
 

@@ -31,11 +31,11 @@ class InboxTest {
 
     @Test
     void keepsMessagesBetweenListens() throws Exception {
-        assertEquals(List.of(), inbox.listen(Duration.ZERO));
+        assertEquals(List.of(), inbox.listen(Duration.ZERO).messages());
         assertTrue(inbox.offer("um"));
         assertTrue(inbox.offer("dois"));
-        assertEquals(List.of("um", "dois"), inbox.listen(LONG));
-        assertEquals(List.of(), inbox.listen(Duration.ofMillis(20)));
+        assertEquals(List.of("um", "dois"), inbox.listen(LONG).messages());
+        assertEquals(List.of(), inbox.listen(Duration.ofMillis(20)).messages());
     }
 
     @Test
@@ -55,7 +55,7 @@ class InboxTest {
         assertTrue(inbox.giveUp());
         assertFalse(inbox.giveUp());
         assertFalse(inbox.offer("tudo bem?"), "a IA que não respondeu conta como ausente");
-        assertEquals(List.of(), inbox.listen(Duration.ZERO), "a mensagem já foi respondida pelo jogo");
+        assertEquals(List.of(), inbox.listen(Duration.ZERO).messages(), "a mensagem já foi respondida pelo jogo");
     }
 
     @Test
@@ -69,9 +69,18 @@ class InboxTest {
 
     @Test
     void aNewListenerReplacesThePreviousOne() throws Exception {
-        CompletableFuture<List<String>> first = listen();
+        CompletableFuture<Inbox.Heard> first = CompletableFuture.supplyAsync(() -> {
+            try {
+                return inbox.listen(LONG);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        while (!inbox.isAttended()) {
+            Thread.sleep(5);
+        }
         CompletableFuture<List<String>> second = CompletableFuture.supplyAsync(this::listenLong);
-        assertEquals(List.of(), first.get(5, TimeUnit.SECONDS));
+        assertEquals(new Inbox.Heard(List.of(), true), first.get(5, TimeUnit.SECONDS));
         assertTrue(inbox.offer("oi"));
         assertEquals(List.of("oi"), second.get(5, TimeUnit.SECONDS));
     }
@@ -95,7 +104,7 @@ class InboxTest {
 
     private List<String> listenLong() {
         try {
-            return inbox.listen(LONG);
+            return inbox.listen(LONG).messages();
         } catch (InterruptedException e) {
             throw new IllegalStateException(e);
         }

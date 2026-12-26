@@ -33,6 +33,7 @@ final class CompanionEvents {
         bus.addListener(CompanionEvents::onTick);
         bus.addListener(CompanionEvents::onChat);
         bus.addListener(CompanionEvents::onInteract);
+        bus.addListener(CompanionEvents::onFatalDamage);
         bus.addListener(CompanionEvents::onDamage);
         bus.addListener(CompanionEvents::onDeath);
         bus.addListener(CompanionEvents::onConversion);
@@ -77,6 +78,21 @@ final class CompanionEvents {
         return item == Items.NAME_TAG || item == Items.LEAD || item instanceof SpawnEggItem;
     }
 
+    /** Antes da morte, porque um aldeão que morre já perdeu a cama e o trabalho. O {@code /kill} e o vazio passam. */
+    private static void onFatalDamage(LivingDamageEvent.Pre event) {
+        if (event.getEntity() instanceof Villager villager
+                && event.getNewDamage() >= villager.getHealth() + villager.getAbsorptionAmount()
+                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            companionOf(villager).ifPresent(companions -> {
+                event.setNewDamage(0);
+                if (event.getSource().getEntity() instanceof ServerPlayer) {
+                    companions.hurt();
+                }
+                companions.faint(villager);
+            });
+        }
+    }
+
     private static void onDamage(LivingDamageEvent.Post event) {
         if (event.getSource().getEntity() instanceof ServerPlayer && event.getNewDamage() > 0) {
             companionOf(event.getEntity()).ifPresent(Companions::hurt);
@@ -89,7 +105,7 @@ final class CompanionEvents {
                 VillageLinkServer.companions().ifPresent(Companions::playerDied);
             }
         } else if (event.getEntity() instanceof Villager villager
-                // /kill e o vazio.
+                // Só chega aqui o que outro mod matar sem passar pelo dano.
                 && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             companionOf(villager).ifPresent(companions -> {
                 event.setCanceled(true);
@@ -107,9 +123,17 @@ final class CompanionEvents {
 
     private static void onLeave(EntityLeaveLevelEvent event) {
         Entity entity = event.getEntity();
-        if (!event.getLevel().isClientSide() && entity.getRemovalReason() != null && entity.getRemovalReason().shouldDestroy()) {
-            companionOf(entity).ifPresent(Companions::lost);
+        if (event.getLevel().isClientSide()) {
+            return;
         }
+        boolean destroyed = entity.getRemovalReason() != null && entity.getRemovalReason().shouldDestroy();
+        companionOf(entity).ifPresent(companions -> {
+            if (destroyed) {
+                companions.lost();
+            } else {
+                companions.locate(entity);
+            }
+        });
     }
 
     private static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {

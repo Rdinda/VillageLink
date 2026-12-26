@@ -27,7 +27,8 @@ public final class ListenTool implements McpTool {
     public String description() {
         return "Waits up to " + WAIT.toSeconds() + " seconds for the player to talk to the companion and returns what was "
                 + "said. Text in parentheses is something that happened, not speech. To play the companion, answer with say "
-                + "within 30 seconds and call listen again, also when it returns no messages, until the player asks you to stop.";
+                + "within 30 seconds and call listen again, also when it returns no messages, until the player asks you to stop. If replaced is true, another AI session took over: stop "
+                + "listening and tell the player.";
     }
 
     @Override
@@ -42,10 +43,14 @@ public final class ListenTool implements McpTool {
 
     @Override
     public JsonElement call(JsonObject arguments) throws Exception {
+        Inbox.Heard heard = inbox.listen(WAIT);
         JsonArray messages = new JsonArray();
-        inbox.listen(WAIT).forEach(messages::add);
-        JsonObject heard = new JsonObject();
-        heard.add("messages", messages);
-        return heard;
+        heard.messages().forEach(messages::add);
+        JsonObject json = new JsonObject();
+        json.add("messages", messages);
+        if (heard.replaced()) {
+            json.addProperty("replaced", true);
+        }
+        return json;
     }
 }

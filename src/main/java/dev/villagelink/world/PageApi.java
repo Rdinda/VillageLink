@@ -49,6 +49,7 @@ public final class PageApi implements Api {
     }
 
     private JsonObject village() {
+        companions.answerIfDue();
         JsonObject json = new JsonObject();
         json.addProperty("world", server.getWorldData().getLevelName());
         json.addProperty("language", FMLEnvironment.dist.isClient() ? GameLanguage.code() : Language.DEFAULT);

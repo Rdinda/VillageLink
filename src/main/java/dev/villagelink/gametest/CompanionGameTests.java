@@ -6,8 +6,10 @@ import dev.villagelink.companion.Companions;
 import dev.villagelink.companion.Inbox;
 import dev.villagelink.companion.Memories.Kind;
 import dev.villagelink.companion.Mood;
+import dev.villagelink.world.PageApi;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -61,6 +63,17 @@ public final class CompanionGameTests {
         helper.succeed();
     }
 
+    /** Com o jogo pausado não há ticks, só as consultas da página. */
+    @GameTest(template = TEMPLATE)
+    public static void answersThePageWhilePaused(GameTestHelper helper) throws Exception {
+        Companions companions = companion(helper);
+        PageApi page = new PageApi(helper.getLevel().getServer(), companions);
+        page.post("talk", "oi");
+        page.get("village", Map.of());
+        helper.assertFalse(companions.companion().lines().getLast().player(), "a última fala é dele");
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void leavesTheAnswerToTheAi(GameTestHelper helper) throws InterruptedException {
         Companions companions = companion(helper);
@@ -69,7 +82,7 @@ public final class CompanionGameTests {
         companions.hear("oi");
         companions.tick();
         helper.assertValueEqual(companions.companion().lines().size(), before + 1, "espera a IA");
-        helper.assertValueEqual(companions.inbox().listen(Duration.ZERO), List.of("oi"), "a IA recebe a mensagem");
+        helper.assertValueEqual(companions.inbox().listen(Duration.ZERO).messages(), List.of("oi"), "a IA recebe a mensagem");
         companions.say("§cOlá,\n viajante!");
         helper.assertValueEqual(companions.companion().lines().getLast().text(), "Olá, viajante!", "só texto puro");
         helper.succeed();
